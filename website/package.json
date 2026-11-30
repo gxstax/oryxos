@@ -1,0 +1,22 @@
+{
+  "name": "oryxos-website",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gxstax/oryxos.git"
+  },
+  "bugs": {
+    "url": "https://github.com/gxstax/oryxos/issues"
+  },
+  "homepage": "https://oryxos.gxstax.com",
+  "scripts": {
+    "dev": "vitepress dev .",
+    "build": "vitepress build .",
+    "preview": "vitepress preview ."
+  },
+  "devDependencies": {
+    "vitepress": "1.6.4"
+  }
+}

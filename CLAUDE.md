@@ -44,6 +44,17 @@
 
 跨模块依赖版本统一由根 `pom.xml` 的 `dependencyManagement` 管理。不要在子模块中重复声明内部模块版本，也不要把业务实现放入 `oryxos-boot`。
 
+## Website 架构
+
+项目主页位于 `website/`，是独立于 Maven Reactor 的 VitePress 1.6.4 静态站点。不要把它移动到 `oryxos-web/src/main/resources`，也不要让默认 Maven 生命周期安装 Node 依赖。
+
+- 英文根路由为 `/`，中文路由为 `/zh/`。
+- 首页结构在 `website/.vitepress/theme/components/Home.vue`，双语文案集中在 `home-content.ts`，不得在组件中维护两套分散文案。
+- 全局视觉和响应式规则在 `custom.css`；保持浅色、黑白灰主体和少量 OryxOS 青色强调。
+- 对外文档位于 `website/docs/` 与 `website/zh/docs/`；根目录 `docs/` 仍是内部权威需求与技术方案，不要整目录直接公开或复制成第二份事实来源。
+- `website/public/` 只放网站静态资产。正式仓库为 `https://github.com/gxstax/oryxos`，正式域名为 `https://oryxos.gxstax.com`，按自定义根域名使用 `base: '/'` 和 `public/CNAME`；不要改成 GitHub Project Pages 子路径。
+- 网站使用 npm lockfile；依赖安装使用 `npm ci`，构建产物为 `website/.vitepress/dist/`。
+
 ## 产品边界
 
 OryxOS 是面向企业私有部署场景的 Java 原生 Agent OS 运行时。多个业务 Agent 共享 Provider、ReAct、Memory、Tool、Sandbox、Session、调度、API 和审计基础设施。业务团队通过定义 Agent 和 Tool 来构建业务能力，而不是为每个场景重复开发一套 Agent 后端。
@@ -208,3 +219,19 @@ java -jar oryxos-cli/target/oryxos-cli-0.1.0-SNAPSHOT-jar-with-dependencies.jar 
 ```
 
 Boot JAR 输出为 `oryxos-boot/target/oryxos-boot-0.1.0-SNAPSHOT.jar`；它已验证可以启动 Tomcat 并监听 8080，但当前没有业务 Controller，根路径返回 404 属于预期行为。CLI 可执行 JAR 由 Assembly 插件生成，无参数或 `--version` 都输出 Maven 项目版本。使用实际模块名和测试名替换占位符；添加 Maven Wrapper 后再统一把文档命令切换为 `./mvnw`。
+
+网站命令独立执行：
+
+```bash
+# Install locked website dependencies
+npm --prefix website ci
+
+# Start the VitePress development server
+npm --prefix website run dev
+
+# Build the static website
+npm --prefix website run build
+
+# Preview the production website
+npm --prefix website run preview
+```

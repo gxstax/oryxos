@@ -24,6 +24,7 @@ OryxOS 是一个面向企业私有部署场景的 AI Agent 统一运行底座。
 - [安全模型](#安全模型)
 - [项目阶段](#项目阶段)
 - [快速开始](#快速开始)
+- [网站开发](#网站开发)
 - [文档](#文档)
 - [典型应用场景](#典型应用场景)
 - [贡献](#贡献)
@@ -347,6 +348,26 @@ mvn -pl <module> -Dtest=<TestClass> test
 ```
 
 随着功能实现，本节将继续补充 Provider 配置、`oryxos init`、CLI、REST API 和 Docker/Kubernetes 部署说明。
+
+## 网站开发
+
+项目主页位于 [website/](website/)，使用 VitePress 1.6.4 和 Vue 构建，英文页面位于 `/`，中文页面位于 `/zh/`。网站与 Maven Reactor 相互独立，不进入默认 Java 构建生命周期。
+
+```bash
+# Install locked dependencies
+npm --prefix website ci
+
+# Start the development server
+npm --prefix website run dev
+
+# Build the static website
+npm --prefix website run build
+
+# Preview the production build
+npm --prefix website run preview
+```
+
+静态产物输出到 `website/.vitepress/dist/`，正式域名为 [oryxos.gxstax.com](https://oryxos.gxstax.com)。网站按自定义根域名使用 `base: '/'`，部署前仍需确定许可证和 GitHub Pages 工作流。
 
 ## 文档
 

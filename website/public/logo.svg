@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">OryxOS Logo</title>
+  <desc id="desc">A minimal geometric oryx head with cyan horns on a dark rounded-square background.</desc>
+
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="#0f172a"/>
+
+  <!-- Horns -->
+  <path d="M218 210 C190 166 176 124 166 72" fill="none" stroke="#67e8f9" stroke-width="22" stroke-linecap="round"/>
+  <path d="M294 210 C322 166 336 124 346 72" fill="none" stroke="#67e8f9" stroke-width="22" stroke-linecap="round"/>
+
+  <!-- Head -->
+  <path d="M256 160 L338 228 L312 380 L256 440 L200 380 L174 228 Z" fill="#f8fafc"/>
+
+  <!-- Center accent -->
+  <path d="M256 160 L256 412 L224 372 L202 240 Z" fill="#cffafe"/>
+
+  <!-- Eyes -->
+  <path d="M210 278 L239 287" fill="none" stroke="#0f172a" stroke-width="14" stroke-linecap="round"/>
+  <path d="M302 278 L273 287" fill="none" stroke="#0f172a" stroke-width="14" stroke-linecap="round"/>
+
+  <!-- Muzzle -->
+  <path d="M224 354 L256 336 L288 354 L280 396 L256 420 L232 396 Z" fill="#0f172a"/>
+  <circle cx="244" cy="370" r="5" fill="#67e8f9"/>
+  <circle cx="268" cy="370" r="5" fill="#67e8f9"/>
+</svg>

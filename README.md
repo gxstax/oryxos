@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/oryxos-logo.svg" alt="OryxOS Logo" width="180">
+  <img src="docs/images/oryxos-logo.svg" alt="OryxOS Logo" width="240">
 </p>
 
 <h1 align="center">OryxOS</h1>

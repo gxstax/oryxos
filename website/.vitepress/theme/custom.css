@@ -36,9 +36,9 @@ body {
 }
 
 .VPNavBar .logo {
-  width: 42px;
-  height: 42px;
-  border-radius: 11px;
+  width: auto;
+  height: 30px;
+  border-radius: 0;
 }
 
 .VPSwitchAppearance,

@@ -367,7 +367,7 @@ npm --prefix website run build
 npm --prefix website run preview
 ```
 
-静态产物输出到 `website/.vitepress/dist/`，正式域名为 [oryxos.gxstax.com](https://oryxos.gxstax.com)。网站按自定义根域名使用 `base: '/'`，部署前仍需确定许可证和 GitHub Pages 工作流。
+静态产物输出到 `website/.vitepress/dist/`。当前 GitHub Pages 地址为 [gxstax.github.io/oryxos](https://gxstax.github.io/oryxos/)，默认使用 `base: '/oryxos/'`。自定义域名 [oryxos.gxstax.com](https://oryxos.gxstax.com) 的 DNS 生效后，可通过 `ORYXOS_SITE_BASE=/` 和 `ORYXOS_SITE_URL=https://oryxos.gxstax.com` 切换到根域名构建。
 
 ## 文档
 

@@ -1,12 +1,13 @@
 import { defineConfig } from 'vitepress'
 
-const SITE_URL = 'https://oryxos.gxstax.com'
+const BASE = process.env.ORYXOS_SITE_BASE ?? '/oryxos/'
+const SITE_URL = process.env.ORYXOS_SITE_URL ?? 'https://gxstax.github.io/oryxos'
 
 export default defineConfig({
   title: 'OryxOS',
   titleTemplate: ':title · OryxOS',
   description: 'A Java-native Agent OS for private enterprise deployment.',
-  base: '/',
+  base: BASE,
   cleanUrls: true,
   appearance: 'force-light',
   sitemap: {
@@ -24,7 +25,7 @@ export default defineConfig({
     ]
   },
   head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${BASE}logo.svg` }],
     ['meta', { name: 'theme-color', content: '#0f172a' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'OryxOS' }],

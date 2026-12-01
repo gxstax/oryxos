@@ -52,7 +52,7 @@
 - 首页结构在 `website/.vitepress/theme/components/Home.vue`，双语文案集中在 `home-content.ts`，不得在组件中维护两套分散文案。
 - 全局视觉和响应式规则在 `custom.css`；保持浅色、黑白灰主体和少量 OryxOS 青色强调。
 - 对外文档位于 `website/docs/` 与 `website/zh/docs/`；根目录 `docs/` 仍是内部权威需求与技术方案，不要整目录直接公开或复制成第二份事实来源。
-- `website/public/` 只放网站静态资产。正式仓库为 `https://github.com/gxstax/oryxos`，正式域名为 `https://oryxos.gxstax.com`，按自定义根域名使用 `base: '/'` 和 `public/CNAME`；不要改成 GitHub Project Pages 子路径。
+- `website/public/` 只放网站静态资产。正式仓库为 `https://github.com/gxstax/oryxos`。当前 GitHub Project Pages 使用 `https://gxstax.github.io/oryxos/` 和 `base: '/oryxos/'`；自定义域名 `https://oryxos.gxstax.com` 的 DNS 生效后，通过 `ORYXOS_SITE_BASE=/` 与 `ORYXOS_SITE_URL=https://oryxos.gxstax.com` 切换为根域名构建。
 - 网站使用 npm lockfile；依赖安装使用 `npm ci`，构建产物为 `website/.vitepress/dist/`。
 
 ## 产品边界

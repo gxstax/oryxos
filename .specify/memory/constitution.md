@@ -1,20 +1,14 @@
 <!--
 Sync Impact Report
-- Version change: unratified scaffold → 1.0.0
+- Version change: 1.0.0 → 2.0.0
 - Modified principles:
-  - Placeholder Principle 1 → I. Java 原生单体交付与模块边界
-  - Placeholder Principle 2 → II. 核心阶段优先与产品边界
-  - Placeholder Principle 3 → III. 统一执行链路与自主管理 ReAct
-  - Placeholder Principle 4 → IV. Provider 显式选择与 Tool 唯一执行权
-  - Placeholder Principle 5 → V. 文件系统事实源与渐进式上下文
-- Added principles:
-  - VI. 持久化与审计从第一天开始
-  - VII. 安全约束与可验证交付
-- Added sections:
-  - 架构与技术约束
-  - 开发流程与质量门禁
-- Removed sections: none; placeholder sections were concretized
-- Follow-up TODOs: none
+  - VI. 持久化与审计从第一天开始 → VI. 分阶段持久化与审计闭环
+  - VII. 安全约束与可验证交付 → VII. 安全约束与分阶段可验证交付
+- Added sections: none
+- Removed sections: none
+- Follow-up TODOs:
+  - Align `CLAUDE.md` persistence timing with the Storage Feature gate.
+  - Align `docs/TechnicalSolution.md` and `docs/AiProgrammingGuide.md` delivery order.
 -->
 # OryxOS Constitution
 
@@ -108,24 +102,31 @@ OryxOS 是用 Java 实现的分布式 AI Agent OS——运行一群业务 Agent 
 理由：文件事实源便于人工编辑、Git 管理和备份；渐进式披露控制上下文成本，同时保持
 Agent 定义和可执行能力之间的清晰边界。
 
-### VI. 持久化与审计从第一天开始
+### VI. 分阶段持久化与审计闭环
 
-- Session、`tool_invocations` 和 `llm_calls` **必须（MUST）**从核心阶段开始持久化，
-  **不得（MUST NOT）**依赖日志在后期反向生成审计记录。
-- 调度进入当前规格后，`scheduled_tasks` 和 `task_executions` **必须（MUST）**持久化，
-  且定义来源仍为 Agent 文件，数据库只保存运行状态和执行历史。
-- Agent、Bootstrap、Skill、MCP 配置、默认 Markdown Memory、日志和输出物**必须
-  （MUST）**保存在文件系统；运行时状态和结构化审计**必须（MUST）**保存在关系型存储。
+- Provider + ReAct Feature **可以（MAY）**只维护当前进程内的 Session、LLM Call 和 Tool
+  Invocation 状态；进程退出后这些状态可以丢失，但当前进程内仍**必须（MUST）**保持消息顺序、
+  调用关联、成功状态、错误和耗时可追踪。
+- Provider + ReAct Feature **不得（MUST NOT）**引入临时数据库实现来提前完成持久化，也不得
+  宣称具备跨重启恢复、持久化审计或生产级可追溯能力。
+- 后续 Storage Feature **必须（MUST）**把 Session、`tool_invocations` 和 `llm_calls` 持久化，
+  并通过跨进程重启恢复测试后，相关能力才能被视为完成。
+- Storage Feature **必须（MUST）**在 Web Service、Scheduler 或任何生产可用声明之前完成；
+  无状态 Invoke 端点上线前也**必须（MUST）**建立持久化的 Trace 或 Session 策略。
+- 调度进入当前规格后，`scheduled_tasks` 和 `task_executions` **必须（MUST）**持久化，且定义
+  来源仍为 Agent 文件，数据库只保存运行状态和执行历史。
+- Agent、Bootstrap、Skill、MCP 配置、默认 Markdown Memory、日志和输出物**必须（MUST）**
+  保存在文件系统；Storage Feature 完成后，运行时状态和结构化审计**必须（MUST）**保存在关系型
+  存储。
 - 日志**不得（MUST NOT）**充当审计数据库，也**不得（MUST NOT）**记录密钥。
-- 无状态 Invoke 端点**必须（MUST）**建立 Trace 或 Session 策略，使其模型和 Tool 活动
-  可追踪。
-- 当云端 Provider 接收 Prompt 或 ToolResult 时，产品说明**不得（MUST NOT）**宣称数据
-  完全留在企业内部；只有本地 Provider 或明确的外发策略才能支持本地数据驻留声明。
+- 当云端 Provider 接收 Prompt 或 ToolResult 时，产品说明**不得（MUST NOT）**宣称数据完全
+  留在企业内部；只有本地 Provider 或明确的外发策略才能支持本地数据驻留声明。
 
-理由：审计数据无法从不完整日志可靠重建，明确文件与数据库边界可以兼顾可维护性、查询
-能力和合规基础。
+理由：先用进程内状态跑通 Provider 与 ReAct 最短链路，可以降低首个纵向切片的实现范围；以
+Storage Feature 作为后续强制门禁，确保 Web、调度和生产声明之前仍然形成可恢复、可查询的审计
+闭环。
 
-### VII. 安全约束与可验证交付
+### VII. 安全约束与分阶段可验证交付
 
 - Shell Tool **必须（MUST）**使用可执行文件加参数数组直接启动进程，**不得
   （MUST NOT）**接受任意 Shell 命令字符串。
@@ -135,14 +136,18 @@ Agent 定义和可执行能力之间的清晰边界。
   Agent frontmatter、日志或版本库。
 - 核心阶段 `WhitelistSandbox` **必须（MUST）**保持实现无关的 `Sandbox` 接口，且任何
   拒绝都**必须（MUST）**在实际操作前终止执行并进入失败审计路径。
-- 核心链路测试**必须（MUST）**覆盖：Tool 恰好执行一次、消息和 ToolResult 顺序累积、
-  迭代上限终止、Provider 显式选择、Sandbox 拒绝后无实际副作用、持久化跨边界恢复、
-  CLI/REST/Scheduler 行为一致。
+- Provider + ReAct Feature 测试**必须（MUST）**覆盖：Tool 恰好执行一次、消息和 ToolResult
+  顺序累积、迭代上限终止、Provider 显式选择、Sandbox 拒绝后无实际副作用，以及进程内调用
+  关联完整。
+- Storage Feature 测试**必须（MUST）**覆盖：Session、`tool_invocations` 和 `llm_calls` 跨进程
+  重启后仍然存在，并能与原会话和调用顺序正确关联。
+- Web Service 和 Scheduler 进入验收后，测试**必须（MUST）**证明 CLI、REST、Scheduler 触发
+  产生一致的引擎、持久化和审计行为。
 - 每个主体 User Story 完成前**必须（MUST）**通过其已批准验收场景、相关 Maven 测试，
   并运行 `/speckit-analyze` 检查 Constitution、Spec、Plan、Tasks 与实现的一致性。
 
-理由：Agent 能触发真实副作用，安全检查必须发生在操作之前；可执行验收证据比“代码看起来
-正确”更可靠。
+理由：Agent 能触发真实副作用，安全检查必须发生在操作之前；每个 Feature 只对其已进入范围的
+能力负责，但后续阶段不得绕过前一阶段定义的强制交付门禁。
 
 ## 架构与技术约束
 
@@ -156,8 +161,9 @@ Agent 定义和可执行能力之间的清晰边界。
   稳定抽象向核心层提供能力；替换实现不得要求修改 ReAct 算法。
 - 核心阶段的 `WhitelistSandbox` 只提供路径、可执行文件和域名白名单，**不得
   （MUST NOT）**被描述为容器、MicroVM 或多租户隔离。
-- SQLite 是核心阶段 Session 与审计的默认关系型存储；最小长期记忆默认使用 Markdown 文件。
-  其他后端只有在批准的规格或 ADR 中定义后才能成为发布基线。
+- Provider + ReAct Feature 允许使用进程内状态；Storage Feature **必须（MUST）**使用 SQLite
+  作为 Session 与审计的默认关系型存储，并补齐跨重启恢复。最小长期记忆默认使用 Markdown
+  文件；其他后端只有在批准的规格或 ADR 中定义后才能成为发布基线。
 - 核心阶段必须保持单节点、单执行链和可打包的最短部署路径；扩展能力不得破坏默认的
   单 JAR 运行方式。
 
@@ -167,7 +173,8 @@ Agent 定义和可执行能力之间的清晰边界。
    `docs/TechnicalSolution.md` 为“怎么做”的权威来源；`docs/IndustryResearch.md` 只提供定位，
    `docs/AiProgrammingGuide.md` 只规定研发协作方式。
 2. 主体开发**必须（MUST）**遵循 `specify → clarify（需要时）→ plan → tasks → implement →
-   analyze` 流程，并按 `Provider → ReAct → (Memory ∥ Tool) → Web Service` 的依赖顺序推进。
+   analyze` 流程，并按 `Provider + ReAct → Storage → (Memory ∥ Tool) → Web Service` 的依赖
+   顺序推进；Provider + ReAct 可以使用进程内状态，但后续阶段不得绕过 Storage 门禁。
 3. 开始 User Story 前**必须（MUST）**确认当前批准的验收标准、模块范围和阶段边界；存在文档
    漂移时必须暂停实现并请求决策，或创建 ADR/规格记录。
 4. Plan **必须（MUST）**接受人工评审，至少检查九模块边界、Memory 门面、Agent/Skill 与
@@ -194,4 +201,4 @@ Agent 定义和可执行能力之间的清晰边界。
 - 运行时开发的日常指导见 `CLAUDE.md`，但其内容不得覆盖本宪章；发现冲突时必须提交修正或
   修宪提案。
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-06 | **Last Amended**: 2026-12-06
+**Version**: 2.0.0 | **Ratified**: 2026-12-06 | **Last Amended**: 2026-12-06

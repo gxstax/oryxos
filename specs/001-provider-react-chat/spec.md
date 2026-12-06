@@ -8,6 +8,16 @@
 
 **Input**: User description: "Provider抽象 + ReAct Loog：让 oryxos chat 能进行多轮对话，LLM 可决定调用工具（如查天气），OryxOS 执行后回填结果继续推理，直到给出最终回答。"
 
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: 本 Feature 是否必须将 CLI Session、LLM 调用和 Tool 调用持久化，使进程重启后仍能恢复会话并查询完整审计记录? → A: 本 Feature 全部使用内存状态，持久化留到后续 Feature；进入 Plan 或实现前必须先修订宪章或批准正式例外。
+- Q: 当 Tool 不存在、参数无效、被安全策略拒绝或执行失败时，本轮 ReAct 应如何继续? → A: 回填失败 ToolResult，允许模型在剩余迭代次数内继续推理，但系统不自动重试同一 Tool 请求。
+- Q: ReAct 的“最大 10 次迭代”应按什么事件计数? → A: 每次 Provider 调用或每个单独 Tool 调用都分别计 1 次。
+- Q: 当 ReAct 正在调用 Provider 或 Tool 时，用户是否必须能够中途取消当前处理? → A: Ctrl+C 可取消活动轮次，停止后续调用并等待已经开始的 Tool 安全结束。
+- Q: 当对话历史超过默认 20 轮时，系统应如何定义“一轮”并裁剪历史? → A: 保留最近 20 个完整用户轮次，每轮包含该用户消息触发的全部模型消息、Tool 请求和 ToolResult。
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - 使用指定 Provider 进行多轮对话 (Priority: P1)
@@ -70,20 +80,23 @@ Agent 配置中指定的 Provider 生成回答，使我能够连续交流且后�
 **Why this priority**: 失败保护不增加新的业务能力，但它决定了 Agent 是否可控、可诊断，且能
 防止错误配置或模型行为导致无限循环和重复副作用。
 
-**Independent Test**: 分别模拟 Provider 失败、未知 Tool、Tool 拒绝、Tool 执行失败以及模型在
-每轮都请求 Tool 的场景，验证没有隐式 Provider fallback、每个 Tool 请求最多执行一次、失败
-进入后续观察或明确返回，并在第 10 次迭代后终止。
+**Independent Test**: 分别模拟 Provider 失败、未知 Tool、Tool 拒绝、Tool 执行失败以及模型持续
+请求 Tool 的场景，验证没有隐式 Provider fallback、每个 Tool 请求最多执行一次、失败进入后续
+观察或明确返回，并在 Provider 与 Tool 调用合计达到 10 次时终止。
 
 **Acceptance Scenarios**:
 
 1. **Given** 被选择的 Provider 调用失败，**When** 系统等待模型回答，**Then** 当前请求以明确
    错误结束，不调用其他 Provider，已存在的会话消息保持可诊断状态。
 2. **Given** 模型请求一个未授权或不存在的 Tool，**When** 系统处理该请求，**Then** 实际操作
-   不会发生，失败信息作为 ToolResult 进入受控处理路径并可被追踪。
-3. **Given** Tool 执行失败，**When** 结果返回循环，**Then** 失败结果与原 Tool 请求保持关联，
-   模型可以基于该结果给出最终说明，但系统不会自动重复执行同一请求。
+   不会发生，失败信息作为 ToolResult 回填给模型，模型可在剩余迭代次数内解释失败或选择其他
+   Tool，系统不会自动重试原请求。
+3. **Given** Tool 执行失败，**When** 失败 ToolResult 返回循环，**Then** 结果与原 Tool 请求保持
+   关联，模型可在剩余迭代次数内给出最终说明或选择其他 Tool，但系统不会自动重复执行同一请求。
 4. **Given** 模型持续请求 Tool 且始终不产生最终回答，**When** 达到 Agent 配置的最大迭代次数，
    **Then** 循环立即终止并向用户返回达到上限的明确结果。
+5. **Given** ReAct 正在调用 Provider 或 Tool，**When** 用户按下 `Ctrl+C`，**Then** 系统标记当前
+   轮次取消、不再发起后续调用；已经开始的 Tool 安全结束后，控制权返回终端且没有后台执行。
 
 ### Edge Cases
 
@@ -93,10 +106,12 @@ Agent 配置中指定的 Provider 生成回答，使我能够连续交流且后�
 - Tool 请求缺少必填参数或参数类型不正确时，系统在实际执行前拒绝请求并生成失败 ToolResult。
 - Tool 返回空内容、超时、超大结果或敏感错误信息时，系统保留成功/失败语义，同时向模型和
   用户暴露受控内容。
-- 同一模型响应包含多个 Tool 请求时，系统顺序执行；后一个请求不得早于前一个请求完成。
-- 用户在 ReAct 循环执行期间请求退出时，当前处理必须结束或被安全取消，不得遗留后台 Tool
-  执行。
-- 对话历史超过配置上限时，系统保留 Agent 指令和最近对话；裁剪行为不得打乱剩余消息顺序。
+- 同一模型响应包含多个 Tool 请求但剩余迭代额度不足时，系统只执行额度内按顺序排在前面的
+  请求；额度耗尽后不得执行其余 Tool 请求，并返回达到上限的明确结果。
+- 用户在 ReAct 循环执行期间按下 `Ctrl+C` 时，系统停止发起后续 Provider 或 Tool 调用；正在
+  执行的 Tool 必须安全结束，结果只用于完成取消清理，不得触发下一轮推理，也不得遗留后台执行。
+- 对话历史超过配置上限时，系统按完整用户轮次保留最近内容：一轮从用户消息开始，包含该消息
+  触发的全部模型消息、Tool 请求和 ToolResult；裁剪不得拆分一轮或破坏 Tool 请求与结果配对。
 
 ## Requirements *(mandatory)*
 
@@ -107,8 +122,9 @@ Agent 配置中指定的 Provider 生成回答，使我能够连续交流且后�
   MUST 不依赖模糊匹配或隐式默认替代。
 - **FR-003**: 系统 MUST 在对话开始或首次调用前验证 Provider 是否存在且配置完整；验证失败时
   MUST 返回可定位到 Provider 名称的错误。
-- **FR-004**: 系统 MUST 在当前 CLI 对话期间维护有序消息历史，包括用户消息、模型消息、Tool
-  请求和 ToolResult。
+- **FR-004**: 系统 MUST 在当前 CLI 对话期间维护有序消息历史。一个完整用户轮次 MUST 从一条
+  用户消息开始，并包含该消息触发的全部模型消息、Tool 请求和 ToolResult；裁剪历史时 MUST
+  以完整用户轮次为单位，MUST NOT 拆分 Tool 请求与对应 ToolResult。
 - **FR-005**: 每次模型调用 MUST 获得当前 Agent 指令、受历史上限约束的会话消息和该 Agent
   当前可用 Tool 的描述。
 - **FR-006**: 系统 MUST 区分模型的最终回答与 Tool 请求；最终回答 MUST 结束当前用户消息的
@@ -121,19 +137,25 @@ Agent 配置中指定的 Provider 生成回答，使我能够连续交流且后�
   下一次模型调用。
 - **FR-010**: 系统 MUST 重复“组装上下文、调用 Provider、处理 Tool 请求、回填 ToolResult”
   的过程，直到模型给出最终回答或达到终止条件。
-- **FR-011**: ReAct 循环 MUST 具有可按 Agent 配置的最大迭代次数，默认值 MUST 为 10；达到
-  上限后 MUST 不再调用 Provider 或 Tool。
+- **FR-011**: ReAct 循环 MUST 具有可按 Agent 配置的最大迭代次数，默认值 MUST 为 10。每次
+  Provider 调用和每个单独 Tool 调用 MUST 各消耗一次迭代额度；发起调用前 MUST 检查剩余额度。
+  达到上限后 MUST 不再调用 Provider 或执行任何尚未开始的 Tool 请求。
 - **FR-012**: Provider 失败时系统 MUST 直接返回明确错误，MUST NOT 在本 Feature 中执行
   fallback、hedge racing 或 circuit-breaker 切换。
 - **FR-013**: Tool 不存在、未授权、参数无效、被安全策略拒绝或执行失败时，系统 MUST 阻止
-  未获批准的实际操作，并产生可关联、可观察的失败结果。
-- **FR-014**: 每次模型调用和 Tool 调用 MUST 可按会话、用户轮次和迭代次序追踪，并记录选择的
-  Provider 或 Tool、成功状态、错误和耗时；密钥 MUST NOT 出现在记录中。
-- **FR-015**: 系统 MUST 保证在错误、达到迭代上限或用户退出后，不存在仍由该轮对话触发的
-  未受控后台 Tool 执行。
-- **FR-016**: CLI MUST 清楚区分最终回答、配置错误、Provider 错误、Tool 错误和迭代上限结果，
-  使用户无需查看内部堆栈即可判断本轮结果。
-- **FR-017**: 用户 MUST 能通过明确的退出指令结束对话；正常退出 MUST 保持终端处于可预期状态。
+  未获批准的实际操作，MUST 生成与原请求关联的失败 ToolResult 并追加到会话。模型 MUST 可以
+  在剩余迭代次数内基于失败结果解释错误或选择其他 Tool；系统 MUST NOT 自动重试原 Tool 请求。
+- **FR-014**: 每次模型调用和 Tool 调用 MUST 在当前进程内按会话、用户轮次和迭代次序追踪，
+  并记录选择的 Provider 或 Tool、成功状态、错误和耗时；这些记录在进程退出后可以丢失，密钥
+  MUST NOT 出现在记录中。本条属于已确认的阶段性范围，并要求在进入 Plan 或实现前修订宪章
+  的持久化原则或批准正式例外。
+- **FR-015**: 用户在活动轮次中按下 `Ctrl+C` 时，系统 MUST 将该轮次标记为取消，MUST NOT
+  发起后续 Provider 或 Tool 调用。已经开始的 Tool MUST 被允许安全结束并完成清理，其结果
+  MUST NOT 触发下一轮推理；取消完成后 MUST 不存在该轮次遗留的后台 Tool 执行。
+- **FR-016**: CLI MUST 清楚区分最终回答、用户取消、配置错误、Provider 错误、Tool 错误和迭代
+  上限结果，使用户无需查看内部堆栈即可判断本轮结果。
+- **FR-017**: 用户 MUST 能在轮次之间通过 `/quit` 正常结束对话，也 MUST 能在活动轮次中通过
+  `Ctrl+C` 请求取消；两种退出路径都 MUST 将终端恢复到可预期状态。
 
 ### Scope Boundaries
 
@@ -150,7 +172,8 @@ Agent 配置中指定的 Provider 生成回答，使我能够连续交流且后�
 - REST API、Scheduler 和企业 IM Channel 入口。
 - Provider fallback、hedge racing、circuit breaker 和自动重试编排。
 - Tool 并行执行、流式输出、Agent 间委托和可视化工作流。
-- 跨进程重启恢复 CLI 对话、长期 Memory、自动记忆提取和语义检索。
+- 跨进程重启恢复 CLI 对话、Session 持久化、LLM/Tool 审计持久化、长期 Memory、自动记忆提取
+  和语义检索。
 - 完整认证、RBAC、多租户和容器或 MicroVM 级隔离。
 
 ### Key Entities *(include if feature involves data)*
@@ -160,8 +183,8 @@ Agent 配置中指定的 Provider 生成回答，使我能够连续交流且后�
 - **Provider**: 可被唯一名称引用的模型服务，负责接收对话上下文并返回最终回答或 Tool 请求。
 - **Chat Session**: 当前 `oryxos chat` 进程中的对话容器，关联一个 Agent 并保存有序消息历史。
 - **Message**: 会话中的有序记录，表示用户输入、模型输出或 ToolResult，并带有所属轮次和角色。
-- **Model Call**: 一次对 Provider 的请求及其结果，关联会话、迭代序号、Provider、结果状态、
-  用量和耗时。
+- **Model Call**: 当前进程内一次对 Provider 的请求及其结果，关联会话、迭代序号、Provider、
+  结果状态、用量和耗时；本 Feature 不要求进程退出后保留。
 - **Tool Request**: 模型提出的执行意图，包含调用标识、Tool 名称和输入参数。
 - **ToolResult**: Tool 请求的受控结果，包含调用标识、成功状态、内容、错误和可重试提示。
 - **Final Response**: 当前用户消息对应的终态回答，结束本轮 ReAct 循环并返回 CLI 用户。
@@ -172,18 +195,21 @@ Agent 配置中指定的 Provider 生成回答，使我能够连续交流且后�
 
 - **SC-001**: 在包含至少两个 Provider 的验收矩阵中，100% 的对话调用命中 Agent 指定的
   Provider；无效名称 100% 返回明确错误且不会调用其他 Provider。
-- **SC-002**: 用户可连续完成至少 10 轮对话，所有要求引用前文的验收问题均能从仍在历史范围内
-  的早期消息获得正确上下文，消息顺序准确率为 100%。
+- **SC-002**: 用户可连续完成至少 25 轮对话；超过默认上限后，系统仅保留最近 20 个完整用户
+  轮次，保留范围内的前文引用正确率和消息顺序准确率均为 100%，且不存在被拆开的 Tool 请求
+  与 ToolResult。
 - **SC-003**: 在所有 Tool 辅助验收场景中，每个 Tool 请求恰好执行一次，ToolResult 100% 与
   原请求正确关联，最终回答包含完成任务所需的 Tool 事实。
 - **SC-004**: 对包含多个 Tool 请求的验收场景，100% 按模型给出的顺序完成，且不存在并行或
   重复执行。
-- **SC-005**: 对持续请求 Tool 的模型行为，100% 的运行都在配置的最大迭代次数内终止；达到
-  默认上限时 Provider 和 Tool 的调用次数不会超过 10 轮允许的数量。
-- **SC-006**: Provider 失败、未知 Tool、无效参数、安全拒绝和 Tool 失败场景 100% 返回可区分
-  的结果，不出现静默 fallback、未授权副作用或遗留后台执行。
-- **SC-007**: 100% 的模型调用和 Tool 调用可从会话与迭代顺序追踪到结果，且抽查记录中不包含
-  密钥。
+- **SC-005**: 对持续请求 Tool 的模型行为，100% 的运行都在 Provider 调用数与单个 Tool 调用数
+  合计达到配置上限时终止；默认情况下两类调用合计不超过 10 次，额度耗尽后没有新的 Provider
+  或 Tool 调用。
+- **SC-006**: Provider 失败、未知 Tool、无效参数、安全拒绝、Tool 失败和用户取消场景 100% 返回
+  可区分的结果；所有 Tool 失败均形成与原请求关联的失败 ToolResult，并允许模型在剩余迭代内
+  处理，同时不出现系统自动重试、静默 fallback、未授权副作用或遗留后台执行。
+- **SC-007**: 当前进程内 100% 的模型调用和 Tool 调用可从会话与迭代顺序追踪到结果，且抽查
+  记录中不包含密钥；进程退出后不要求这些记录继续存在。
 - **SC-008**: 在 Provider 和 Tool 正常响应的前提下，至少 90% 的首次使用者能在 3 分钟内完成
   “启动对话、询问天气、获得基于 ToolResult 的最终回答”验收流程。
 - **SC-009**: 除外部 Provider 或 Tool 自身等待时间外，95% 的输入在 1 秒内呈现正在处理、结果
@@ -194,8 +220,13 @@ Agent 配置中指定的 Provider 生成回答，使我能够连续交流且后�
 - 用户描述中的 “ReAct Loog” 按 “ReAct Loop” 理解。
 - Agent 定义、Provider 凭证和至少一个验收用 Tool 已由管理员正确配置；本 Feature 不负责创建
   或管理这些配置。
-- 多轮对话只保证当前 `oryxos chat` 进程内连续有效；跨重启恢复由后续 Session 持久化范围完成。
-- 默认最大 ReAct 迭代次数为 10，默认保留最近 20 轮对话；Agent 可在允许范围内覆盖。
+- 多轮对话、模型调用记录和 Tool 调用记录只保证当前进程内有效；跨重启恢复和持久化全部延期
+  到后续 Feature。
+- 该延期与宪章第 VI 条“持久化与审计从第一天开始”冲突；进入 `/speckit-plan` 或实现前必须先
+  修订宪章或获得满足宪章治理要求的正式例外。
+- 默认最大 ReAct 迭代额度为 10，每次 Provider 调用和每个单独 Tool 调用各消耗一次额度；默认
+  保留最近 20 个完整用户轮次，每轮包含该用户消息触发的全部模型和 Tool 消息，Agent 可在允许
+  范围内覆盖。
 - 核心执行采用同步、顺序语义；本 Feature 不提供流式输出和并行 Tool 调用。
 - 天气查询是验收示例，不把某一家天气服务规定为产品依赖。
 - 核心阶段 Provider 失败直接返回，不自动切换备用 Provider。

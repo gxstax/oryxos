@@ -8,17 +8,17 @@
     <groupId>io.oryxos</groupId>
     <artifactId>oryxos-parent</artifactId>
     <version>0.1.0-SNAPSHOT</version>
-    <relativePath>../pom.xml</relativePath>
   </parent>
 
   <artifactId>oryxos-memory</artifactId>
   <name>OryxOS Memory</name>
-  <description>Session and long-term memory capabilities</description>
+  <description>Memory capability foundation for OryxOS</description>
 
   <dependencies>
     <dependency>
       <groupId>io.oryxos</groupId>
       <artifactId>oryxos-core</artifactId>
+      <version>${project.version}</version>
     </dependency>
   </dependencies>
 </project>

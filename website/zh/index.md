@@ -1,6 +1,7 @@
 ---
 layout: home
 title: OryxOS
+titleTemplate: false
 description: 企业完全掌控的 Java 原生 Agent OS。
 head:
   - - meta

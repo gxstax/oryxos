@@ -8,21 +8,22 @@
     <groupId>io.oryxos</groupId>
     <artifactId>oryxos-parent</artifactId>
     <version>0.1.0-SNAPSHOT</version>
-    <relativePath>../pom.xml</relativePath>
   </parent>
 
   <artifactId>oryxos-cli</artifactId>
   <name>OryxOS CLI</name>
-  <description>Picocli command-line entry point</description>
+  <description>Picocli command-line entry point for OryxOS</description>
 
   <dependencies>
     <dependency>
       <groupId>io.oryxos</groupId>
       <artifactId>oryxos-core</artifactId>
+      <version>${project.version}</version>
     </dependency>
     <dependency>
       <groupId>io.oryxos</groupId>
       <artifactId>oryxos-channel-cli</artifactId>
+      <version>${project.version}</version>
     </dependency>
     <dependency>
       <groupId>info.picocli</groupId>
@@ -39,29 +40,28 @@
     <plugins>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-assembly-plugin</artifactId>
-        <version>3.7.1</version>
-        <configuration>
-          <archive>
-            <manifest>
-              <mainClass>io.oryxos.cli.OryxOsCli</mainClass>
-            </manifest>
-            <manifestEntries>
-              <Implementation-Title>OryxOS CLI</Implementation-Title>
-              <Implementation-Version>${project.version}</Implementation-Version>
-            </manifestEntries>
-          </archive>
-          <descriptorRefs>
-            <descriptorRef>jar-with-dependencies</descriptorRef>
-          </descriptorRefs>
-        </configuration>
+        <artifactId>maven-shade-plugin</artifactId>
+        <version>3.6.1</version>
         <executions>
           <execution>
-            <id>make-cli-assembly</id>
             <phase>package</phase>
             <goals>
-              <goal>single</goal>
+              <goal>shade</goal>
             </goals>
+            <configuration>
+              <createDependencyReducedPom>false</createDependencyReducedPom>
+              <shadedArtifactAttached>true</shadedArtifactAttached>
+              <shadedClassifierName>executable</shadedClassifierName>
+              <transformers>
+                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                  <mainClass>io.oryxos.cli.OryxOsCli</mainClass>
+                  <manifestEntries>
+                    <Implementation-Title>OryxOS CLI</Implementation-Title>
+                    <Implementation-Version>${project.version}</Implementation-Version>
+                  </manifestEntries>
+                </transformer>
+              </transformers>
+            </configuration>
           </execution>
         </executions>
       </plugin>

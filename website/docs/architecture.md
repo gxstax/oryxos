@@ -1,8 +1,12 @@
+<script setup>
+import { withBase } from 'vitepress'
+</script>
+
 # Architecture
 
 OryxOS keeps every trigger on one runtime path and separates orchestration from replaceable capabilities.
 
-![OryxOS architecture](/architecture.svg)
+<img :src="withBase('/images/oryxos-architecture.svg')" alt="OryxOS architecture with access, engine, capability and foundation layers">
 
 ## Layers
 

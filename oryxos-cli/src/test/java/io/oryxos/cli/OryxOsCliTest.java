@@ -3,39 +3,34 @@ package io.oryxos.cli;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.io.ByteArrayOutputStream;
 import java.io.PrintWriter;
-import java.nio.charset.StandardCharsets;
+import java.io.StringWriter;
 import org.junit.jupiter.api.Test;
 import picocli.CommandLine;
 
 class OryxOsCliTest {
 
   @Test
-  void printsVersionWhenRunWithoutArguments() {
-    CommandResult result = execute();
+  void printsVersion() {
+    StringWriter output = new StringWriter();
+    CommandLine commandLine = new CommandLine(new OryxOsCli());
+    commandLine.setOut(new PrintWriter(output));
 
-    assertEquals(0, result.exitCode());
-    assertTrue(result.output().startsWith("OryxOS "));
+    int exitCode = commandLine.execute("--version");
+
+    assertEquals(0, exitCode);
+    assertTrue(output.toString().contains("OryxOS 0.1.0-SNAPSHOT"));
   }
 
   @Test
-  void printsVersionForVersionOption() {
-    CommandResult result = execute("--version");
-
-    assertEquals(0, result.exitCode());
-    assertTrue(result.output().startsWith("OryxOS "));
-  }
-
-  private CommandResult execute(String... args) {
-    ByteArrayOutputStream output = new ByteArrayOutputStream();
+  void printsVersionWhenNoArgumentsAreProvided() {
+    StringWriter output = new StringWriter();
     CommandLine commandLine = new CommandLine(new OryxOsCli());
-    commandLine.setOut(new PrintWriter(output, true, StandardCharsets.UTF_8));
+    commandLine.setOut(new PrintWriter(output));
 
-    int exitCode = commandLine.execute(args);
-    return new CommandResult(exitCode, output.toString(StandardCharsets.UTF_8).trim());
-  }
+    int exitCode = commandLine.execute();
 
-  private record CommandResult(int exitCode, String output) {
+    assertEquals(0, exitCode);
+    assertTrue(output.toString().contains("OryxOS 0.1.0-SNAPSHOT"));
   }
 }

@@ -8,17 +8,17 @@
     <groupId>io.oryxos</groupId>
     <artifactId>oryxos-parent</artifactId>
     <version>0.1.0-SNAPSHOT</version>
-    <relativePath>../pom.xml</relativePath>
   </parent>
 
   <artifactId>oryxos-provider</artifactId>
   <name>OryxOS Provider</name>
-  <description>LLM provider abstraction and model mapping</description>
+  <description>Provider integration foundation for OryxOS</description>
 
   <dependencies>
     <dependency>
       <groupId>io.oryxos</groupId>
       <artifactId>oryxos-core</artifactId>
+      <version>${project.version}</version>
     </dependency>
   </dependencies>
 </project>

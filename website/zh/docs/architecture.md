@@ -1,8 +1,12 @@
+<script setup>
+import { withBase } from 'vitepress'
+</script>
+
 # 系统架构
 
 OryxOS 让所有触发方式进入同一条运行链路，并把编排逻辑与可替换能力分离。
 
-![OryxOS 系统架构](/architecture.svg)
+<img :src="withBase('/images/oryxos-architecture.svg')" alt="OryxOS 接入层、引擎层、能力层与基础层架构图">
 
 ## 分层
 

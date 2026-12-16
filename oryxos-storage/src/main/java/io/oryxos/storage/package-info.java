@@ -1,4 +1,2 @@
-/**
- * Persistence adapters and repository implementations.
- */
+/** Provides persistence infrastructure foundations for OryxOS. */
 package io.oryxos.storage;

@@ -8,37 +8,45 @@
     <groupId>io.oryxos</groupId>
     <artifactId>oryxos-parent</artifactId>
     <version>0.1.0-SNAPSHOT</version>
-    <relativePath>../pom.xml</relativePath>
   </parent>
 
   <artifactId>oryxos-web</artifactId>
   <name>OryxOS Web</name>
-  <description>REST API and web integration layer</description>
+  <description>Spring MVC and API infrastructure foundation for OryxOS</description>
 
   <dependencies>
     <dependency>
       <groupId>io.oryxos</groupId>
       <artifactId>oryxos-core</artifactId>
+      <version>${project.version}</version>
     </dependency>
     <dependency>
       <groupId>io.oryxos</groupId>
       <artifactId>oryxos-provider</artifactId>
+      <version>${project.version}</version>
     </dependency>
     <dependency>
       <groupId>io.oryxos</groupId>
       <artifactId>oryxos-memory</artifactId>
+      <version>${project.version}</version>
     </dependency>
     <dependency>
       <groupId>io.oryxos</groupId>
       <artifactId>oryxos-tool</artifactId>
+      <version>${project.version}</version>
     </dependency>
     <dependency>
       <groupId>io.oryxos</groupId>
       <artifactId>oryxos-storage</artifactId>
+      <version>${project.version}</version>
     </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springdoc</groupId>
+      <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
     </dependency>
   </dependencies>
 </project>

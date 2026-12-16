@@ -25,12 +25,16 @@ oryxos-boot/target/oryxos-boot-0.1.0-SNAPSHOT.jar
 java -jar oryxos-boot/target/oryxos-boot-0.1.0-SNAPSHOT.jar
 ```
 
-Tomcat starts on port `8080`. Business controllers are not implemented yet, so the root path currently returns `404 Not Found`.
+Tomcat starts on port `8080`. Business controllers are not implemented yet, so the root path currently returns `404 Not Found`. The Actuator health endpoint is available:
+
+```bash
+curl http://localhost:8080/actuator/health
+```
 
 ## Print the CLI version
 
 ```bash
-java -jar oryxos-cli/target/oryxos-cli-0.1.0-SNAPSHOT-jar-with-dependencies.jar --version
+java -jar oryxos-cli/target/oryxos-cli-0.1.0-SNAPSHOT-executable.jar --version
 ```
 
 Expected output:

@@ -1,7 +1,10 @@
 import { defineConfig } from 'vitepress'
 
-const BASE = process.env.ORYXOS_SITE_BASE ?? '/oryxos/'
-const SITE_URL = process.env.ORYXOS_SITE_URL ?? 'https://gxstax.github.io/oryxos'
+const configuredBase = process.env.ORYXOS_SITE_BASE ?? '/oryxos/'
+const BASE = configuredBase === '/'
+  ? '/'
+  : `/${configuredBase.replace(/^\/+|\/+$/g, '')}/`
+const SITE_URL = (process.env.ORYXOS_SITE_URL ?? 'https://gxstax.github.io/oryxos').replace(/\/+$/, '')
 
 export default defineConfig({
   title: 'OryxOS',
@@ -25,7 +28,7 @@ export default defineConfig({
     ]
   },
   head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${BASE}logo.svg` }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${BASE}images/oryxos-logo.svg` }],
     ['meta', { name: 'theme-color', content: '#0f172a' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'OryxOS' }],
@@ -43,7 +46,7 @@ export default defineConfig({
     },
   },
   themeConfig: {
-    logo: '/logo.svg',
+    logo: '/images/oryxos-logo.svg',
     siteTitle: false,
     nav: [
       { text: 'Home', link: '/' },

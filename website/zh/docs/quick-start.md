@@ -25,12 +25,16 @@ oryxos-boot/target/oryxos-boot-0.1.0-SNAPSHOT.jar
 java -jar oryxos-boot/target/oryxos-boot-0.1.0-SNAPSHOT.jar
 ```
 
-Tomcat 会监听 `8080` 端口。业务 Controller 尚未实现，因此根路径当前返回 `404 Not Found`。
+Tomcat 会监听 `8080` 端口。业务 Controller 尚未实现，因此根路径当前返回 `404 Not Found`。Actuator 健康端点已经可用：
+
+```bash
+curl http://localhost:8080/actuator/health
+```
 
 ## 查看 CLI 版本
 
 ```bash
-java -jar oryxos-cli/target/oryxos-cli-0.1.0-SNAPSHOT-jar-with-dependencies.jar --version
+java -jar oryxos-cli/target/oryxos-cli-0.1.0-SNAPSHOT-executable.jar --version
 ```
 
 预期输出：

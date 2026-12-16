@@ -1,6 +1,7 @@
 ---
 layout: home
 title: OryxOS
+titleTemplate: false
 description: A Java-native Agent OS for private enterprise deployment.
 head:
   - - meta

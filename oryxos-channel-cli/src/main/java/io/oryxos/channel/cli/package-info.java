@@ -1,4 +1,2 @@
-/**
- * Local interactive channel implementation.
- */
+/** Provides the command-line channel foundation for OryxOS. */
 package io.oryxos.channel.cli;

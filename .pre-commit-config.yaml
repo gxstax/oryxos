@@ -1,0 +1,9 @@
+repos:
+  - repo: local
+    hooks:
+      - id: maven-fast-checks
+        name: Maven formatting and tests
+        entry: mvn --batch-mode spotless:check test
+        language: system
+        pass_filenames: false
+        stages: [pre-commit]

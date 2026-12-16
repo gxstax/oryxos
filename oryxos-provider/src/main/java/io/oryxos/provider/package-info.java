@@ -1,4 +1,2 @@
-/**
- * LLM provider abstractions and model mappings.
- */
+/** Provides the foundation for explicit LLM provider integrations. */
 package io.oryxos.provider;

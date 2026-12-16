@@ -1,4 +1,2 @@
-/**
- * Built-in tools, MCP adapters, registry, and sandbox contracts.
- */
+/** Provides the foundation for built-in tools and MCP integrations. */
 package io.oryxos.tool;

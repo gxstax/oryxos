@@ -3,68 +3,96 @@
   <desc id="desc">OryxOS 分为接入层、引擎层、能力层和基础层。所有入口通过统一执行链路进入 AgentService 和 ReActLoop，再调用模型、记忆、工具、安全及持久化能力。</desc>
 
   <defs>
-    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f8fafc"/>
-      <stop offset="1" stop-color="#eef2ff"/>
+    <linearGradient id="oryxBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d0f18"/>
+      <stop offset="0.5" stop-color="#0a0c12"/>
+      <stop offset="1" stop-color="#0e111c"/>
     </linearGradient>
-    <linearGradient id="engine" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#4f46e5"/>
-      <stop offset="1" stop-color="#7c3aed"/>
+    <linearGradient id="oryxDawn" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="rgba(245,165,36,0.0)"/>
+      <stop offset="0.5" stop-color="rgba(245,165,36,0.12)"/>
+      <stop offset="1" stop-color="rgba(245,165,36,0.0)"/>
     </linearGradient>
-    <filter id="shadow" x="-10%" y="-20%" width="120%" height="150%">
-      <feDropShadow dx="0" dy="5" stdDeviation="8" flood-color="#0f172a" flood-opacity="0.08"/>
+    <linearGradient id="oryxEngine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b45309"/>
+      <stop offset="1" stop-color="#92400e"/>
+    </linearGradient>
+    <linearGradient id="oryxHorn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd27d"/>
+      <stop offset="0.5" stop-color="#fbbf24"/>
+      <stop offset="1" stop-color="#f59e0b"/>
+    </linearGradient>
+    <filter id="oryxShadow" x="-10%" y="-20%" width="120%" height="150%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#000000" flood-opacity="0.35"/>
     </filter>
-    <marker id="flowArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
-      <path d="M0 0 L10 5 L0 10 Z" fill="#6366f1"/>
+    <filter id="oryxGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <marker id="oryxArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#f5a524"/>
     </marker>
     <style>
-      text { font-family: Arial, "PingFang SC", "Microsoft YaHei", sans-serif; }
-      .background { fill: url(#background); }
-      .title { fill: #0f172a; font-size: 38px; font-weight: 700; }
-      .subtitle { fill: #475569; font-size: 18px; font-weight: 400; }
-      .layer { fill: #ffffff; stroke: #dbe3ef; stroke-width: 1.5; filter: url(#shadow); }
-      .divider { stroke: #e2e8f0; stroke-width: 1.5; }
-      .layer-title { fill: #1e293b; font-size: 20px; font-weight: 700; }
-      .layer-label { fill: #64748b; font-size: 12px; font-weight: 600; letter-spacing: 1.5px; }
-      .node-title { fill: #0f172a; font-size: 17px; font-weight: 700; text-anchor: middle; }
-      .node-detail { fill: #64748b; font-size: 13px; font-weight: 400; text-anchor: middle; }
-      .node-title-light { fill: #ffffff; font-size: 17px; font-weight: 700; text-anchor: middle; }
-      .node-detail-light { fill: #e0e7ff; font-size: 13px; font-weight: 400; text-anchor: middle; }
-      .access-node { fill: #ecfeff; stroke: #67e8f9; stroke-width: 1.5; }
-      .engine-node { fill: url(#engine); stroke: #4338ca; stroke-width: 1.5; }
-      .capability-node { fill: #fff7ed; stroke: #fdba74; stroke-width: 1.5; }
-      .foundation-node { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
-      .flow { fill: none; stroke: #6366f1; stroke-width: 2.5; marker-end: url(#flowArrow); }
-      .flow-label { fill: #4f46e5; font-size: 13px; font-weight: 600; }
-      .footer { fill: #64748b; font-size: 13px; font-weight: 500; text-anchor: middle; }
+      text { font-family: Inter, "PingFang SC", "Microsoft YaHei", sans-serif; }
+      .background { fill: url(#oryxBg); }
+      .dawn-band { fill: url(#oryxDawn); }
+      .title { fill: #ece6d6; font-size: 38px; font-weight: 800; letter-spacing: -1px; }
+      .subtitle { fill: #8a8377; font-size: 18px; font-weight: 500; }
+      .layer { fill: #12141f; stroke: #272c3e; stroke-width: 1.5; filter: url(#oryxShadow); }
+      .layer-accent { fill: none; stroke: #f5a524; stroke-width: 2; opacity: 0.7; }
+      .divider { stroke: #272c3e; stroke-width: 1.5; }
+      .layer-title { fill: #ece6d6; font-size: 20px; font-weight: 700; }
+      .layer-label { fill: #f5a524; font-size: 12px; font-weight: 700; letter-spacing: 2px; }
+      .node-title { fill: #ece6d6; font-size: 17px; font-weight: 700; text-anchor: middle; }
+      .node-detail { fill: #8a8377; font-size: 13px; font-weight: 400; text-anchor: middle; }
+      .node-title-engine { fill: #1c1006; font-size: 17px; font-weight: 700; text-anchor: middle; }
+      .node-detail-engine { fill: #2b1b0a; font-size: 13px; font-weight: 500; text-anchor: middle; }
+      .access-node { fill: #0f1c22; stroke: #155e75; stroke-width: 1.5; }
+      .access-title { fill: #67e8f9; }
+      .engine-node { fill: url(#oryxEngine); stroke: #f59e0b; stroke-width: 1.5; }
+      .capability-node { fill: #17160f; stroke: #3a2f18; stroke-width: 1.5; }
+      .capability-title { fill: #fbbf24; }
+      .foundation-node { fill: #14151d; stroke: #272c3e; stroke-width: 1.5; }
+      .foundation-title { fill: #d6cfc0; }
+      .flow { fill: none; stroke: #f5a524; stroke-width: 2.5; marker-end: url(#oryxArrow); filter: url(#oryxGlow); }
+      .flow-label { fill: #f5a524; font-size: 13px; font-weight: 600; }
+      .footer { fill: #6d665a; font-size: 13px; font-weight: 500; text-anchor: middle; }
     </style>
   </defs>
 
   <rect class="background" width="1600" height="1120" rx="28"/>
+  <rect class="dawn-band" x="0" y="0" width="1600" height="120"/>
 
-  <text class="title" x="80" y="64">OryxOS 总体架构</text>
-  <text class="subtitle" x="80" y="96">统一接入 · 自实现 ReAct · 能力解耦 · 状态外置 · 全链路审计</text>
+  <!-- Header + horns mark -->
+  <text class="title" x="80" y="66">OryxOS 总体架构</text>
+  <text class="subtitle" x="80" y="98">统一接入 · 自实现 ReAct · 能力解耦 · 状态外置 · 全链路审计</text>
+  <g transform="translate(1502 26) scale(0.72)" filter="url(#oryxGlow)">
+    <path d="M 11 5 C 16 22 22 40 27 56 L 31 56 C 25 40 19 23 15 8 Z" fill="url(#oryxHorn)"/>
+    <path d="M 53 5 C 48 22 42 40 37 56 L 33 56 C 39 40 45 23 49 8 Z" fill="url(#oryxHorn)"/>
+    <path d="M 32 13 L 37 18 L 32 23 L 27 18 Z" fill="#fff3d6"/>
+  </g>
 
   <!-- Access -->
   <rect class="layer" x="80" y="130" width="1440" height="180" rx="22"/>
+  <rect class="layer-accent" x="80" y="130" width="8" height="180" rx="4"/>
   <line class="divider" x1="270" y1="158" x2="270" y2="282"/>
   <text class="layer-title" x="112" y="211">接入层</text>
   <text class="layer-label" x="112" y="237">ACCESS</text>
 
   <rect class="access-node" x="310" y="168" width="250" height="104" rx="16"/>
-  <text class="node-title" x="435" y="211">CLI</text>
+  <text class="access-title node-title" x="435" y="211">CLI</text>
   <text class="node-detail" x="435" y="239">本地交互与调试</text>
 
   <rect class="access-node" x="600" y="168" width="250" height="104" rx="16"/>
-  <text class="node-title" x="725" y="211">REST API</text>
+  <text class="access-title node-title" x="725" y="211">REST API</text>
   <text class="node-detail" x="725" y="239">企业系统集成入口</text>
 
   <rect class="access-node" x="890" y="168" width="250" height="104" rx="16"/>
-  <text class="node-title" x="1015" y="211">Scheduler</text>
+  <text class="access-title node-title" x="1015" y="211">Scheduler</text>
   <text class="node-detail" x="1015" y="239">定时任务触发</text>
 
   <rect class="access-node" x="1180" y="168" width="250" height="104" rx="16"/>
-  <text class="node-title" x="1305" y="211">IM Channels</text>
+  <text class="access-title node-title" x="1305" y="211">IM Channels</text>
   <text class="node-detail" x="1305" y="239">飞书 · 企微 · 钉钉</text>
 
   <path class="flow" d="M800 310 V365"/>
@@ -72,49 +100,51 @@
 
   <!-- Engine -->
   <rect class="layer" x="80" y="375" width="1440" height="180" rx="22"/>
+  <rect class="layer-accent" x="80" y="375" width="8" height="180" rx="4"/>
   <line class="divider" x1="270" y1="403" x2="270" y2="527"/>
   <text class="layer-title" x="112" y="456">引擎层</text>
   <text class="layer-label" x="112" y="482">ENGINE</text>
 
   <rect class="engine-node" x="310" y="413" width="250" height="104" rx="16"/>
-  <text class="node-title-light" x="435" y="456">AgentService</text>
-  <text class="node-detail-light" x="435" y="484">统一编排入口</text>
+  <text class="node-title-engine" x="435" y="456">AgentService</text>
+  <text class="node-detail-engine" x="435" y="484">统一编排入口</text>
 
   <rect class="engine-node" x="600" y="413" width="250" height="104" rx="16"/>
-  <text class="node-title-light" x="725" y="456">ReActLoop</text>
-  <text class="node-detail-light" x="725" y="484">模型与工具循环</text>
+  <text class="node-title-engine" x="725" y="456">ReActLoop</text>
+  <text class="node-detail-engine" x="725" y="484">模型与工具循环</text>
 
   <rect class="engine-node" x="890" y="413" width="250" height="104" rx="16"/>
-  <text class="node-title-light" x="1015" y="456">PromptBuilder</text>
-  <text class="node-detail-light" x="1015" y="484">上下文组装</text>
+  <text class="node-title-engine" x="1015" y="456">PromptBuilder</text>
+  <text class="node-detail-engine" x="1015" y="484">上下文组装</text>
 
   <rect class="engine-node" x="1180" y="413" width="250" height="104" rx="16"/>
-  <text class="node-title-light" x="1305" y="456">ToolExecutor</text>
-  <text class="node-detail-light" x="1305" y="484">工具执行与结果回填</text>
+  <text class="node-title-engine" x="1305" y="456">ToolExecutor</text>
+  <text class="node-detail-engine" x="1305" y="484">工具执行与结果回填</text>
 
   <path class="flow" d="M800 555 V610"/>
   <text class="flow-label" x="828" y="588">能力调用</text>
 
   <!-- Capability -->
   <rect class="layer" x="80" y="620" width="1440" height="180" rx="22"/>
+  <rect class="layer-accent" x="80" y="620" width="8" height="180" rx="4"/>
   <line class="divider" x1="270" y1="648" x2="270" y2="772"/>
   <text class="layer-title" x="112" y="701">能力层</text>
   <text class="layer-label" x="112" y="727">CAPABILITY</text>
 
   <rect class="capability-node" x="310" y="658" width="250" height="104" rx="16"/>
-  <text class="node-title" x="435" y="701">Provider</text>
+  <text class="capability-title node-title" x="435" y="701">Provider</text>
   <text class="node-detail" x="435" y="729">云端与本地模型</text>
 
   <rect class="capability-node" x="600" y="658" width="250" height="104" rx="16"/>
-  <text class="node-title" x="725" y="701">Memory</text>
+  <text class="capability-title node-title" x="725" y="701">Memory</text>
   <text class="node-detail" x="725" y="729">会话与长期记忆</text>
 
   <rect class="capability-node" x="890" y="658" width="250" height="104" rx="16"/>
-  <text class="node-title" x="1015" y="701">Tool / MCP</text>
+  <text class="capability-title node-title" x="1015" y="701">Tool / MCP</text>
   <text class="node-detail" x="1015" y="729">内置与外部能力</text>
 
   <rect class="capability-node" x="1180" y="658" width="250" height="104" rx="16"/>
-  <text class="node-title" x="1305" y="701">Policy / Sandbox</text>
+  <text class="capability-title node-title" x="1305" y="701">Policy / Sandbox</text>
   <text class="node-detail" x="1305" y="729">权限决策与资源边界</text>
 
   <path class="flow" d="M800 800 V855"/>
@@ -122,24 +152,25 @@
 
   <!-- Foundation -->
   <rect class="layer" x="80" y="865" width="1440" height="180" rx="22"/>
+  <rect class="layer-accent" x="80" y="865" width="8" height="180" rx="4"/>
   <line class="divider" x1="270" y1="893" x2="270" y2="1017"/>
   <text class="layer-title" x="112" y="946">基础层</text>
   <text class="layer-label" x="112" y="972">FOUNDATION</text>
 
   <rect class="foundation-node" x="310" y="903" width="250" height="104" rx="16"/>
-  <text class="node-title" x="435" y="946">Agent / Skill</text>
+  <text class="foundation-title node-title" x="435" y="946">Agent / Skill</text>
   <text class="node-detail" x="435" y="974">目录加载与渐进披露</text>
 
   <rect class="foundation-node" x="600" y="903" width="250" height="104" rx="16"/>
-  <text class="node-title" x="725" y="946">Session</text>
+  <text class="foundation-title node-title" x="725" y="946">Session</text>
   <text class="node-detail" x="725" y="974">上下文与执行状态</text>
 
   <rect class="foundation-node" x="890" y="903" width="250" height="104" rx="16"/>
-  <text class="node-title" x="1015" y="946">Workspace</text>
+  <text class="foundation-title node-title" x="1015" y="946">Workspace</text>
   <text class="node-detail" x="1015" y="974">文件资产与运行输出</text>
 
   <rect class="foundation-node" x="1180" y="903" width="250" height="104" rx="16"/>
-  <text class="node-title" x="1305" y="946">Storage / Audit</text>
+  <text class="foundation-title node-title" x="1305" y="946">Storage / Audit</text>
   <text class="node-detail" x="1305" y="974">SQLite · PostgreSQL · Trace</text>
 
   <text class="footer" x="800" y="1090">所有入口共享同一条 Agent 执行链路，模型与工具调用进入统一审计链路</text>

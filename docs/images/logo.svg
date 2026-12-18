@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="128" viewBox="0 0 460 128" role="img" aria-labelledby="title desc">
+  <title id="title">OryxOS</title>
+  <desc id="desc">OryxOS logo: a dawn emblem with two oryx horns and a rising sun, beside the OryxOS wordmark.</desc>
+
+  <defs>
+    <linearGradient id="oryxDawn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a2138"/>
+      <stop offset="0.68" stop-color="#0e111c"/>
+      <stop offset="1" stop-color="#2a1b0b"/>
+    </linearGradient>
+    <linearGradient id="oryxHorn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd27d"/>
+      <stop offset="0.48" stop-color="#fbbf24"/>
+      <stop offset="1" stop-color="#f59e0b"/>
+    </linearGradient>
+    <radialGradient id="oryxSun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff7e0" stop-opacity="0.95"/>
+      <stop offset="0.55" stop-color="#ffd27d" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#ffd27d" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Emblem -->
+  <g>
+    <circle cx="64" cy="64" r="52" fill="url(#oryxDawn)" stroke="#f5a524" stroke-opacity="0.55" stroke-width="1.5"/>
+    <circle cx="64" cy="40" r="26" fill="url(#oryxSun)" opacity="0.55"/>
+
+    <!-- Left horn -->
+    <path d="M 30 20
+             C 36 44 44 76 58 108
+             L 63 108
+             C 51 76 43 43 30 20 Z"
+          fill="url(#oryxHorn)"/>
+    <!-- Right horn -->
+    <path d="M 98 20
+             C 92 44 84 76 70 108
+             L 65 108
+             C 77 76 85 43 98 20 Z"
+          fill="url(#oryxHorn)"/>
+    <!-- Rising sun -->
+    <path d="M 64 33 L 71 40 L 64 47 L 57 40 Z" fill="#fff3d6"/>
+  </g>
+
+  <!-- Wordmark -->
+  <g>
+    <text x="140" y="75" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="50" font-weight="800" letter-spacing="-2" fill="#0f1118">
+      Oryx<tspan fill="#f59e0b">OS</tspan>
+    </text>
+    <text x="143" y="98" font-family="'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, Menlo, monospace" font-size="11" font-weight="700" letter-spacing="3.2" fill="#6e675a">
+      AGENT OS
+    </text>
+  </g>
+</svg>

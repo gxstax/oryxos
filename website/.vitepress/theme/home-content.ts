@@ -21,6 +21,10 @@ export interface HomeContent {
     signalLabel: string
     signals: Array<{ key: string; value: string; state: 'ready' | 'planned' }>
   }
+  ethos: {
+    eyebrow: string
+    items: Array<{ key: string; value: string }>
+  }
   rationale: {
     eyebrow: string
     title: string
@@ -89,9 +93,9 @@ export const enContent: HomeContent = {
   hero: {
     badge: 'PRE-ALPHA · ENGINEERING FOUNDATION',
     title: 'OryxOS',
-    tagline: 'A Java-native Agent OS for infrastructure you control.',
+    tagline: 'The Java-native Agent OS for infrastructure you control.',
     description:
-      'A private-deployable runtime foundation for multiple enterprise agents — designed to unify model access, execution, memory, tools, security and audit without locking the organization to one cloud ecosystem.',
+      'A private-deployable runtime that gives many business agents one shared foundation — model routing, reasoning loops, memory, tools, security and audit — without binding your data to a single cloud.',
     actions: [
       { label: 'Explore the architecture', href: '/docs/architecture', primary: true },
       { label: 'Read the documentation', href: '/docs/introduction' },
@@ -106,9 +110,18 @@ export const enContent: HomeContent = {
       { key: 'Agent runtime', value: 'Core capabilities pending', state: 'planned' },
     ],
   },
+  ethos: {
+    eyebrow: 'THE ORYX STANDARD',
+    items: [
+      { key: 'Java-native', value: 'Reuses your Spring, ops and security stack — no extra Python or Node base to maintain.' },
+      { key: 'Private first', value: 'Deployment and data paths stay operator choices, never a vendor default.' },
+      { key: 'Open boundaries', value: 'Providers, tools and storage sit behind contracts, so assets outlive vendors.' },
+      { key: 'Audit day one', value: 'LLM calls and tool runs persist as records — not reconstructed from logs later.' },
+    ],
+  },
   rationale: {
     eyebrow: 'WHY AN AGENT OS',
-    title: 'The hard part begins after the first agent works.',
+    title: 'The hard part starts after the first agent works.',
     description:
       'An enterprise does not need another isolated demo. It needs a common runtime boundary that many agents can share, inspect and evolve.',
     items: [
@@ -287,9 +300,9 @@ export const zhContent: HomeContent = {
   hero: {
     badge: 'PRE-ALPHA · 工程地基阶段',
     title: 'OryxOS',
-    tagline: '企业可控、Java 原生、可私有部署的 Agent OS。',
+    tagline: '企业完全掌控的 Java 原生 Agent OS。',
     description:
-      '面向多个业务 Agent 的统一运行底座，规划整合模型接入、执行引擎、记忆、工具、安全与审计能力，不锁定单一云生态，部署边界由企业掌控。',
+      '面向私有部署的统一运行底座，让多个业务 Agent 共享模型路由、推理循环、记忆、工具、安全与审计能力——数据不被绑定到任何单一云生态。',
     actions: [
       { label: '了解系统架构', href: '/zh/docs/architecture', primary: true },
       { label: '阅读项目文档', href: '/zh/docs/introduction' },
@@ -302,6 +315,15 @@ export const zhContent: HomeContent = {
       { key: '应用产物', value: 'Boot Fat JAR 可运行', state: 'ready' },
       { key: '运行状态', value: 'Actuator 健康端点可用', state: 'ready' },
       { key: 'Agent 运行时', value: '核心业务能力待实现', state: 'planned' },
+    ],
+  },
+  ethos: {
+    eyebrow: 'ORYX 标准',
+    items: [
+      { key: 'Java 原生', value: '复用你已有的 Spring、运维与安全体系，不必额外维护 Python 或 Node 底座。' },
+      { key: '私有优先', value: '部署位置与数据路径是操作者的选择，而不是厂商的默认值。' },
+      { key: '开放边界', value: 'Provider、Tool 与存储隔着稳定契约，业务资产不随单一厂商消失。' },
+      { key: '审计 Day One', value: 'LLM 与 Tool 调用直接落库，而不是事后从日志反解析。' },
     ],
   },
   rationale: {

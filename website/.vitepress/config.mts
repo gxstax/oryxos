@@ -12,7 +12,7 @@ export default defineConfig({
   description: 'A Java-native Agent OS for private enterprise deployment.',
   base: BASE,
   cleanUrls: true,
-  appearance: 'force-light',
+  appearance: 'force-dark',
   sitemap: {
     hostname: SITE_URL,
   },
@@ -28,8 +28,8 @@ export default defineConfig({
     ]
   },
   head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${BASE}images/oryxos-logo.svg` }],
-    ['meta', { name: 'theme-color', content: '#0f172a' }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${BASE}images/logo.svg` }],
+    ['meta', { name: 'theme-color', content: '#0a0c12' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'OryxOS' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
@@ -46,7 +46,7 @@ export default defineConfig({
     },
   },
   themeConfig: {
-    logo: '/images/oryxos-logo.svg',
+    logo: '/images/logo.svg',
     siteTitle: false,
     nav: [
       { text: 'Home', link: '/' },

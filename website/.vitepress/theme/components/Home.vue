@@ -5,6 +5,7 @@ import { enContent, zhContent } from '../home-content'
 
 const { lang } = useData()
 const content = computed(() => lang.value.toLowerCase().startsWith('zh') ? zhContent : enContent)
+const isZh = computed(() => lang.value.toLowerCase().startsWith('zh'))
 
 function resolveLink(path: string) {
   return path.startsWith('http') ? path : withBase(path)
@@ -15,16 +16,23 @@ function resolveLink(path: string) {
   <main class="oryx-home">
     <section class="oryx-hero" aria-labelledby="oryx-hero-title">
       <div class="oryx-grid-glow" aria-hidden="true" />
+      <div class="oryx-ember-glow" aria-hidden="true" />
       <div class="oryx-shell oryx-hero-layout">
         <div class="oryx-hero-copy">
           <p class="oryx-status-pill">
             <span aria-hidden="true" />
             {{ content.hero.badge }}
           </p>
-          <h1 id="oryx-hero-title">
-            <span class="oryx-visually-hidden">{{ content.hero.title }}</span>
-            <img class="oryx-hero-logo" :src="withBase('/images/oryxos-logo.svg')" alt="">
+
+          <h1 id="oryx-hero-title" class="oryx-hero-heading">
+            <svg class="oryx-horns" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+              <path d="M 11 5 C 16 22 22 40 27 56 L 31 56 C 25 40 19 23 15 8 Z" />
+              <path d="M 53 5 C 48 22 42 40 37 56 L 33 56 C 39 40 45 23 49 8 Z" />
+              <path class="oryx-horn-ember" d="M 32 13 L 37 18 L 32 23 L 27 18 Z" />
+            </svg>
+            <span class="oryx-wordmark">Oryx<span class="oryx-wordmark-os">OS</span></span>
           </h1>
+
           <p class="oryx-hero-tagline">{{ content.hero.tagline }}</p>
           <p class="oryx-hero-description">{{ content.hero.description }}</p>
           <div class="oryx-actions">
@@ -60,6 +68,18 @@ function resolveLink(path: string) {
             </div>
           </dl>
         </aside>
+      </div>
+    </section>
+
+    <section class="oryx-ethos" aria-label="The Oryx standard">
+      <div class="oryx-shell">
+        <p class="oryx-eyebrow">{{ content.ethos.eyebrow }}</p>
+        <div class="oryx-ethos-track">
+          <article v-for="item in content.ethos.items" :key="item.key" class="oryx-ethos-item">
+            <h3>{{ item.key }}</h3>
+            <p>{{ item.value }}</p>
+          </article>
+        </div>
       </div>
     </section>
 
@@ -109,7 +129,7 @@ function resolveLink(path: string) {
               <img :src="withBase('/images/oryxos-architecture.svg')" :alt="content.architecture.alt">
             </div>
             <figcaption>
-              <a :href="resolveLink(lang.toLowerCase().startsWith('zh') ? '/zh/docs/architecture' : '/docs/architecture')">
+              <a :href="resolveLink(isZh ? '/zh/docs/architecture' : '/docs/architecture')">
                 {{ content.labels.architectureImage }}
                 <svg aria-hidden="true" viewBox="0 0 16 16">
                   <path d="M3 8h9M9 4.5 12.5 8 9 11.5" />
@@ -269,7 +289,14 @@ function resolveLink(path: string) {
 
     <footer class="oryx-footer">
       <div class="oryx-shell">
-        <a class="oryx-footer-brand" :href="resolveLink(lang.toLowerCase().startsWith('zh') ? '/zh/' : '/')" aria-label="OryxOS home">OryxOS</a>
+        <a class="oryx-footer-brand" :href="resolveLink(isZh ? '/zh/' : '/')" aria-label="OryxOS home">
+          <svg class="oryx-footer-mark" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M 11 5 C 16 22 22 40 27 56 L 31 56 C 25 40 19 23 15 8 Z" />
+            <path d="M 53 5 C 48 22 42 40 37 56 L 33 56 C 39 40 45 23 49 8 Z" />
+            <path class="oryx-horn-ember" d="M 32 13 L 37 18 L 32 23 L 27 18 Z" />
+          </svg>
+          OryxOS
+        </a>
         <p>{{ content.footer.note }}</p>
         <nav aria-label="Footer">
           <a v-for="link in content.footer.links" :key="link.label" :href="resolveLink(link.href)">{{ link.label }}</a>

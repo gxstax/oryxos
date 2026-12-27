@@ -520,47 +520,65 @@ body {
   background: transparent;
 }
 
-/* ---- Ethos strip ---- */
+/* ---- North star formula ---- */
 
-.oryx-ethos {
+.oryx-formula {
+  padding: 56px 0 60px;
   border-bottom: 1px solid var(--oryx-line);
-  background: var(--oryx-night-2);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(245, 165, 36, 0.08), transparent 56%),
+    var(--oryx-night-2);
 }
 
-.oryx-ethos .oryx-eyebrow {
-  padding-top: 46px;
-  margin-bottom: 24px !important;
+.oryx-formula .oryx-eyebrow {
+  margin-bottom: 26px !important;
+  text-align: center;
 }
 
-.oryx-ethos-track {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-top: 1px solid var(--oryx-line);
-  border-bottom: 1px solid var(--oryx-line);
+.oryx-formula-equation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
 }
 
-.oryx-ethos-item {
-  min-height: 168px;
-  padding: 26px 26px 28px;
-  border-left: 1px solid var(--oryx-line);
-}
-
-.oryx-ethos-item:last-child {
-  border-right: 1px solid var(--oryx-line);
-}
-
-.oryx-ethos-item h3 {
-  color: var(--oryx-ember);
-  font-size: 15px;
-  font-weight: 720;
-  letter-spacing: -0.02em;
-}
-
-.oryx-ethos-item p {
-  margin-top: 11px !important;
-  color: var(--oryx-sand);
+.oryx-formula-ing,
+.oryx-formula-result {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid var(--oryx-line);
+  border-radius: 999px;
+  color: var(--oryx-bone);
+  background: var(--oryx-night-3);
+  font-family: var(--vp-font-family-mono);
   font-size: 12px;
-  line-height: 1.65;
+  font-weight: 650;
+}
+
+.oryx-formula-result {
+  border-color: rgba(245, 165, 36, 0.5);
+  color: #1c1006;
+  background: linear-gradient(180deg, var(--oryx-flame), var(--oryx-ember));
+  font-weight: 800;
+}
+
+.oryx-formula-op,
+.oryx-formula-eq {
+  color: var(--oryx-ember);
+  font-family: var(--vp-font-family-mono);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.oryx-formula-caption {
+  margin-top: 22px !important;
+  color: var(--oryx-sand);
+  font-size: 13px;
+  line-height: 1.7;
+  text-align: center;
 }
 
 /* ---- Shared section primitives ---- */
@@ -623,28 +641,25 @@ body {
 
 .oryx-rationale-track {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-top: 1px solid var(--oryx-line);
-  border-bottom: 1px solid var(--oryx-line);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
 }
 
 .oryx-rationale-card {
   display: grid;
-  min-height: 312px;
+  min-height: 0;
   grid-template-rows: auto 1fr;
-  gap: 30px;
-  padding: 30px 32px;
-  border-left: 1px solid var(--oryx-line);
+  gap: 26px;
+  padding: 26px;
+  border: 1px solid var(--oryx-line);
+  border-radius: 11px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.014), transparent);
-  transition: background-color 160ms ease;
+  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
 }
 
 .oryx-rationale-card:hover {
-  background: var(--oryx-night-2);
-}
-
-.oryx-rationale-card:last-child {
-  border-right: 1px solid var(--oryx-line);
+  border-color: var(--oryx-ember);
+  transform: translateY(-2px);
 }
 
 .oryx-large-index {
@@ -1326,16 +1341,8 @@ body {
     gap: 46px;
   }
 
-  .oryx-ethos-track {
+  .oryx-rationale-track {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .oryx-ethos-item:nth-child(2n) {
-    border-right: 1px solid var(--oryx-line);
-  }
-
-  .oryx-ethos-item:nth-child(n + 3) {
-    border-top: 1px solid var(--oryx-line);
   }
 
   .oryx-principle-grid,
@@ -1417,16 +1424,8 @@ body {
   }
 
   .oryx-rationale-card {
-    min-height: 0;
-    grid-template-columns: 54px 1fr;
-    grid-template-rows: auto;
-    gap: 18px;
-    border-right: 1px solid var(--oryx-line);
-    border-bottom: 0;
-  }
-
-  .oryx-rationale-card:last-child {
-    border-bottom: 1px solid var(--oryx-line);
+    gap: 20px;
+    padding: 24px;
   }
 
   .oryx-architecture-layout {
@@ -1515,20 +1514,6 @@ body {
 
   .oryx-tech-list {
     gap: 8px 13px;
-  }
-
-  .oryx-ethos-track {
-    grid-template-columns: 1fr;
-  }
-
-  .oryx-ethos-item {
-    min-height: 0;
-    border-left: 0;
-    border-top: 1px solid var(--oryx-line);
-  }
-
-  .oryx-ethos-item:first-child {
-    border-top: 0;
   }
 
   .oryx-signal-panel {

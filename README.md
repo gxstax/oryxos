@@ -6,113 +6,81 @@
 
 # OryxOS
 
-**企业完全掌控的 Java 原生 Agent OS**
+**企业 Agent 操作系统（Agent Harness OS）**
 
-一个面向私有部署的 **Distributed AI Agent OS**——为多个业务 Agent 提供统一的模型接入、运行时、记忆、工具、安全与审计底座，数据留在企业自己的基础设施，不锁定任何云生态。
+你用一句自然语言发布一个任务 → 底座把它拆解 → 组织一支 Agent 团队 → 多个 Agent 分工协作 → 交付一个结果。**让每一家公司，都能用自然语言跑起来自己的 Agent。**
 
-[项目定位](#项目定位) · [核心能力](#核心能力) · [架构设计](#架构设计) · [路线图](#路线图) · [快速开始](#快速开始) · [设计文档](#设计文档)
+[定位](#定位) · [为什么需要 OryxOS](#为什么需要-oryxos) · [核心能力](#核心能力) · [架构设计](#架构设计) · [路线图](#路线图) · [快速开始](#快速开始)
 
 </div>
 
 > [!IMPORTANT]
 > OryxOS 当前处于 **Pre-Alpha / 工程地基阶段**。仓库已经具备一个可构建、可启动的 9 模块 Maven 工程骨架（Java 21 + Spring Boot 3），但 Provider、ReAct、Memory、Tool 等核心运行时能力仍在实现中，尚不是可用或可投入生产的 Agent OS 发行版。下文描述的是项目目标与规划能力，不代表全部已经实现。
 
-## 为什么需要 OryxOS
+## 定位
 
-企业把 AI Agent 从 Demo 推向生产时，真正的难点通常不再是「调用一次大模型」，而是让多个 Agent 在现有基础设施里**长期、安全、可控地运行**：
+OryxOS 是面向企业私有部署的 **Agent Harness OS**。agent harness（运行骨架）是套在模型外面、把模型变成能干活的 Agent 的那层脚手架：驱动 reason → act → observe 循环、它可调用的工具与执行机制、每次调用前组装好的上下文、它积累的记忆、约束它的沙箱、记录它做过什么的审计。裸模型只会生成文本，harness 才让它可靠、安全地「做事」。
 
-- 不同业务重复建设模型、渠道、工具、记忆和会话能力
-- 企业数据需要留在可控基础设施中，并满足审计与合规要求
-- Agent 需要安全地访问文件、Shell、HTTP、MCP 和企业内部系统
-- 云端模型、本地模型及不同供应商之间需要灵活切换
-- Agent 的配置、知识和 Skill 需要成为可审查、可迁移的企业资产
-- Java 企业需要复用既有 Spring、运维、监控和安全体系，而不是额外维护一套 Python/Node.js 底座
+**北极星公式：**
 
-OryxOS 要补的正是 Java 生态里的这一层：**不是再造一个聊天机器人，而是构建一个能承载多个业务 Agent 的统一运行底座**。
-
-## 项目定位
-
-OryxOS 部署在企业自己的服务器或 Kubernetes 集群中，为不同业务 Agent 共享以下基础能力：
-
-- Channel 接入（CLI / REST / Scheduler / 飞书 / 企微 / 钉钉）
-- LLM Provider 路由
-- 自实现 ReAct 执行引擎
-- Session 与长期记忆
-- Tool 与 MCP 调用
-- Workspace 与 Skill 管理
-- Sandbox 与 Tool Policy
-- 身份、权限、审计与可观测性
-
-| OryxOS 是什么 | OryxOS 不是什么 |
-| --- | --- |
-| 多 Agent 的统一运行时与治理底座 | 单一用途聊天机器人 |
-| 企业系统和 Agent 之间的基础设施层 | Dify、Coze 式可视化工作流编辑器 |
-| 可私有部署、可替换模型与工具的开放平台 | 绑定某一家模型或云厂商的 SaaS |
-| Spring AI 等框架之上的完整运行环境 | Spring AI、LangChain4j 等开发框架的替代品 |
-
-编排平台可以架设在 OryxOS 之上，把 OryxOS 当作 Agent Runtime；OryxOS 本身专注于运行、接入和治理。
-
-> OryxOS 的持久化数据与控制面默认留在企业基础设施内。是否有业务数据出域，取决于部署者配置的 LLM Provider、MCP Server、Webhook 与通知目标；严格的数据不出域部署需使用域内服务并配置出站访问策略。
-
-## 核心能力
-
-### 统一模型接入
-
-通过统一 Provider 抽象连接云端或本地模型：
-
-- Agent 只引用 Provider 名称与模型，不依赖具体厂商协议
-- Provider 名称到 `ChatModel` 采用**显式映射**，不靠 Bean 类型扫描路由
-- 兼容 DeepSeek、通义、Kimi、智谱、混元、豆包及 OpenAI-compatible 服务
-- 可接入 Ollama、vLLM 等企业本地推理服务
-- 记录 Provider、模型、Token 用量、耗时与调用结果
-
-### 自实现 ReAct 引擎
-
-OryxOS 自己维护 Agent 核心循环，完整控制模型调用、Tool 调度、错误处理与审计：
-
-```text
-用户消息
-  → 组装 Agent 指令、Skill 元数据、Memory 和会话历史
-  → 调用 LLM Provider
-  → 判断是否存在 Tool Call
-      ├─ 否：返回最终响应
-      └─ 是：策略检查 → Sandbox 校验 → 执行 Tool → 记录审计
-                                                   ↓
-                                          将结果加入下一轮
+```
+自然语言(md) + Memory + Tool + MCP + Skill + 知识库 + Notify = 一个 Agent
 ```
 
-Spring AI 仅用于 Provider 协议转换与 Tool Schema 生成，**不负责自动执行 Tool**。
+> 一个目录定义一个 Agent，一个底座运行一群 Agent，私有部署，数据不出域。原生对接 MCP 与 A2A 开放协议，覆盖模型接入、推理循环、记忆、工具调用、对外服务五大核心能力——让一群 Agent 像一群进程跑在操作系统上一样，可靠地运行和协同。
 
-### 会话与长期记忆
+## 为什么需要 OryxOS
 
-- Session 对话历史与跨重启恢复
-- 可显式写入的长期记忆（`CORE` / `ARCHIVAL` 分区）
-- 关键词、语义、时间等多路召回能力
-- Markdown、SQLite/PostgreSQL 等可替换存储后端
+每家公司都有该交给 Agent 的活，但 Agent 大多还停在 demo，卡在四道门槛上：
 
-会话历史只在 Prompt 中出现一次；长期记忆与 Session 由不同职责组件提供，避免上下文重复注入。
+| 门槛 | 症状 | OryxOS 的解法 |
+| --- | --- | --- |
+| 定义 Agent 要写代码 | 最懂业务的人反而做不了 | 自然语言定义 |
+| 数据要被平台拿走 | 合规过不去 | 私有部署 |
+| 执行是黑盒 | 没审计、没白名单、没人审批，不敢上生产 | 全链路审计 + 沙箱 |
+| 跑一个容易、跑一群难 | 没人把「一群 Agent 的操作系统」这一层交给你 | 一队 Agent 的生命周期与治理 |
 
-### Tool 与 MCP
+更深一层的判断是：**让 Agent 在生产环境可靠工作，瓶颈通常不在模型本身，而在 Agent 的运行环境。** OryxOS 做的不是又一个 Agent，而是让一群 Agent 可靠运行和协同的底座本身。
 
-所有 Tool 通过统一契约注册和执行，统一经过 Tool Policy、Sandbox 与审计链路：
+### Agent runtime 与 Agent Harness OS
 
-- 文件、Shell、HTTP、Memory、通知等内置 Tool
-- 通过 MCP Client 复用社区或企业内部 MCP Server
-- 使用 Java `@Tool` Bean 深度集成 Spring 业务系统
+Agent runtime 是让单个 Agent 跑起来的执行内核（调模型、执行工具、管上下文、控推理循环）。**Agent Harness OS** 在 runtime 之上，管理的是一群 Agent：生命周期、统一的对外渠道与对内接入、统一的记忆、多租户与治理，以及分布式形态下的跨节点协作。
 
-推荐接入顺序：**优先复用已有 MCP Server → 必要时用任意语言写 MCP Server → 需要低延迟或深度 Spring 集成时开发 Java Tool**。
+> 一句话：runtime 让一个 Agent 跑起来，Agent Harness OS 让一群 Agent 被运行和管理起来。**OryxOS 是后者。**
 
-### 企业治理
+## 五大核心能力
 
-企业治理是 Agent OS 的长期差异化能力：
+### 对接 LLM
 
-- LLM Call 与 Tool Invocation 从第一天持久化审计
-- API Key、OIDC/SSO、RBAC
-- Agent 级 Tool allow/deny 策略
-- Tool Policy 与资源 Sandbox 分层治理
-- 凭证加密、密钥轮换与外部 Secret 集成
-- Trace、Metrics、结构化日志与 SIEM 对接
-- 单机运行与多副本高可用部署
+通过 Provider 抽象统一对接主流大模型，Agent 不感知具体厂商，运行时切换无锁定，支持本地推理；多 Provider 并存通过显式映射区分。
+
+### ReAct 循环
+
+Agent 的推理引擎，自己实现不套外部框架：LLM 思考是否调工具、调哪个，OryxOS 执行后回填结果，LLM 再决定下一步，直到给出最终响应或达到最大迭代次数。循环行为完全可控。Spring AI 仅用于协议转换与 Tool Schema 生成。
+
+### 记忆
+
+让 Agent 跨对话保留状态。会话记忆加长期记忆两层；长期记忆用文件形态、关键词检索，接口预留向量检索升级空间。
+
+### 工具体系
+
+Agent 通过工具操作外部世界。内置文件、Shell、HTTP 等基础工具；扩展三档接入，门槛从低到高：零代码写 Agent 目录加复用现成 MCP server、轻代码自写 MCP server、重代码用原生方法。
+
+### 对外服务
+
+所有能力通过 REST API 对外暴露，业务系统 HTTP 接入，任何开发语言都可集成。
+
+## 核心特性
+
+- 🤖 **一个目录 = 一个 Agent**：一个包含 `AGENT.md` 的目录定义一个 Agent，不用写代码，多个 Agent 同实例并存
+- ☕ **Java 原生**：基于 Java 与 JDK 21，单可执行 JAR 单二进制部署，复用现有 Java 运维工具链
+- 🔒 **私有可控**：装在企业自己的 K8s、虚拟机或物理机上，数据不出域，不锁任何云
+- 🛡️ **安全隔离**：工具调用经文件、命令、网络白名单校验，强制沙箱隔离，凭证走企业密钥体系不落地，全链路可审计，从第一天就把安全做进架构
+- 🧠 **自实现 ReAct**：核心推理循环自己实现，不套外部 Agent 框架，机制完全可控
+- 🔌 **对接开放标准**：工具用 MCP、Agent 协作用 A2A、Agent 目录借 Anthropic Agent Skills 的形态，与生态协同不另立协议
+- 🧩 **三档工具扩展**：从零代码 Agent 目录到自写 MCP server 到原生方法，按门槛自由选择
+- 💾 **跨对话记忆**：会话加长期两层记忆，让 Agent 记得住上下文
+- 🌐 **无状态可扩展**：运行实例无状态、状态外置，从架构起为走向分布式留好路
 
 ## 架构设计
 
@@ -120,13 +88,13 @@ Spring AI 仅用于 Provider 协议转换与 Tool Schema 生成，**不负责自
 
 关键架构原则：
 
-1. **底座优先于单个 Agent**：优先建设可复用运行环境，而不是为一个场景定制后端。
-2. **自实现核心，复用协议层**：ReAct Loop 自研；模型协议适配交给 Spring AI。
-3. **统一执行入口**：CLI、Web、Scheduler 和 Channel 复用 `AgentService → ReActLoop`。
-4. **同步阻塞模型**：核心链路保持同步，用 Java 21 Virtual Thread 承载并发。
-5. **依赖倒置**：跨模块契约位于 core，实现由下游能力模块提供，禁止循环依赖。
-6. **状态外置**：运行实例尽量无状态，为 PostgreSQL 与共享 Workspace 的多副本部署预留能力。
-7. **安全与审计前置**：策略、Sandbox、凭证治理和审计不是后期补丁。
+1. **底座优先于 Agent**：最重要的交付不是某个强大的 Agent，而是让任意 Agent 可靠运行的环境。
+2. **自实现核心，可控优先**：核心推理循环自己实现；底层模型协议适配复用成熟库，不重复造轮子。
+3. **配置即 Agent**：一个 Agent 由一份配置定义，而不是由代码写出。
+4. **统一执行入口**：CLI、Web、Scheduler 和 Channel 复用 `AgentService → ReActLoop`。
+5. **无状态实例，状态外置**：从单机平滑走向分布式的前提。
+6. **安全是地基不是补丁**：工具来源受控、最小权限、强制沙箱、凭证不落地、全链路可审计，安全从第一天就在架构里。
+7. **分阶段克制**：当前只做运行时内核的最小完备集，治理与重型分布式基础设施留到后续，每次架构升级都用真实使用数据证明其必要性。
 
 ## 一个目录定义一个 Agent
 
@@ -225,69 +193,61 @@ OryxOS 的应用层安全边界包括：
 
 ## 路线图
 
-### 第一阶段：运行时内核
+开发理念是：**慢就是快，克制且聚焦。** 先把单机的运行时内核做扎实，让一个节点上运行和管理一群 Agent 这件事真正可用、有人用，再在它之上逐步生长出分布式能力。分布式是终态愿景，但工程上坚持单机先行，不一开始就堆一个无法落地的大型架构。
 
-- [ ] Provider 抽象与显式模型映射
-- [ ] 自实现 ReAct Loop
-- [ ] CLI Channel
-- [ ] Session 与长期记忆
-- [ ] 内置 Tool、MCP Client 与 Sandbox
-- [ ] SQLite 持久化与基础审计
-- [ ] REST API
-- [ ] 多 Agent 共存与验收 Demo
-
-### 第二阶段：企业能力
-
-- [ ] 飞书、企业微信、钉钉 Channel
-- [ ] Scheduler 与通知系统
-- [ ] Provider fallback 与可靠性治理
-- [ ] Knowledge、Persona 与增强 Memory
-- [ ] API Key、OIDC/SSO、RBAC 与 Tool Policy
-- [ ] PostgreSQL、多副本协调与共享 Workspace
-- [ ] Docker、Helm、Metrics 与 OpenTelemetry
-
-### 第三阶段：生态建设
-
-- [ ] Skill 与 Tool Marketplace
-- [ ] A2A 协作与跨节点 Agent 发现
-- [ ] Kubernetes Operator
-- [ ] 多语言 SDK
-- [ ] 可视化管理与开发工具
+- **阶段一（当前）单机运行时内核**：五大核心能力跑通——配置即 Agent、多 Agent 并存、REST API 接入、对接 MCP；把单节点运行和管理一群 Agent 做到可用。
+- **阶段二（规划）底座分布式**：节点无状态化、状态外置、多副本部署，支撑更大规模与高可用。
+- **阶段三（愿景）跨节点 Agent 协作**：引入 Agent 通信底座、对接 A2A，让多节点上的 Agent 跨节点发现、委托、可靠异步协同。
+- **横向能力（伴随各阶段逐步补齐）**：多租户、SSO、完整审计、工具策略、可观测、Web 管理。
 
 路线图会随真实使用反馈调整；当前 Feature 的 Spec、Plan 与验收测试优先于历史阶段描述。
 
 ## 快速开始
 
-> 当前仓库是可构建、可启动的工程骨架，尚未包含业务 REST API 与 Agent 运行时。
+> 当前仓库已经具备可构建、可启动、可监控的工程地基，并提供 `/api/v1/health`、`/api/v1/info` 和 OpenAPI；Provider、ReAct、Memory、Tool 等 Agent 运行时能力仍在实现中。
 
-**环境要求**：JDK 21+，Maven 3.9+。
+**环境要求**：JDK 21，Maven 3.9+。
 
 ```bash
+# 运行测试、Google Java Format、Checkstyle 和 SpotBugs
+mvn clean verify
+
 # 构建全部模块
 mvn clean package
 
 # 启动 Spring Boot 应用（Tomcat 默认端口 8080）
 java -jar oryxos-boot/target/oryxos-boot-0.1.0-SNAPSHOT.jar
 
-# 检查健康状态
+# 检查工程地基端点
+curl http://localhost:8080/api/v1/health
+curl http://localhost:8080/api/v1/info
 curl http://localhost:8080/actuator/health
 
 # 打印 CLI 版本
 java -jar oryxos-cli/target/oryxos-cli-0.1.0-SNAPSHOT-executable.jar --version
+
+# 构建后执行完整启动冒烟测试
+scripts/smoke-test.sh
+
+# 深度依赖漏洞扫描（首次下载漏洞数据可能较慢）
+mvn -Psecurity verify
 ```
 
-> 数据库自动配置在 SQLite 持久化实现前暂时关闭；此构建用于验证模块边界、打包与入口，尚不是可用的 Agent OS 发行版。
+OpenAPI JSON 位于 `/v3/api-docs`，Swagger UI 位于 `/swagger-ui.html`。
+
+> 数据库自动配置在 SQLite 持久化实现前暂时关闭；当前发行物仍不是生产可用的 Agent OS。
 
 ## 设计文档
 
 | 文档 | 回答的问题 |
 | --- | --- |
+| [项目定位](docs/oryxos.md) | OryxOS 是什么、北极星公式与愿景 |
 | [行业研究](docs/IndustryResearch.md) | 为什么需要 OryxOS，行业与 Java 生态中存在哪些机会 |
 | [需求分析](docs/DemandAnalysis.md) | OryxOS 要解决什么问题、提供哪些能力、如何验收 |
 | [技术方案](docs/TechnicalSolution.md) | 系统如何分层、模块如何协作、关键能力如何实现 |
 | [AI 编程指南](docs/AiProgrammingGuide.md) | 如何通过 Constitution、Spec、Plan、Tasks 实施项目 |
 
-四份文档并非同一时间点的快照。出现历史口径差异时，实施优先级为：当前 Feature Spec 与验收测试 → 项目 Constitution → 最新技术方案 → 需求分析 → 行业研究 → AI 编程指南中的历史示例。
+多份文档并非同一时间点的快照。出现历史口径差异时，实施优先级为：当前 Feature Spec 与验收测试 → 项目 Constitution → 最新技术方案 → 需求分析 → 行业研究 → AI 编程指南中的历史示例。
 
 ## 参与贡献
 
@@ -299,14 +259,13 @@ OryxOS 仍处于早期阶段，当前特别欢迎以下贡献：
 - 完善文档、示例与术语表达
 - 讨论最小可运行版本的实现范围
 
-提交较大改动前，建议先创建 Issue 说明问题、目标、范围与设计取舍，避免实现与当前项目阶段不一致。代码贡献规范、行为准则与安全报告流程将在进入实现阶段前补充。
+提交较大改动前，建议先创建 Issue 说明问题、目标、范围与设计取舍，避免实现与当前项目阶段不一致。
 
-## 项目愿景
+## 项目信息
 
-OryxOS 的长期目标是形成一个开放、中立、由社区共同治理的企业 Agent 基础设施项目，并以进入 Apache 软件基金会、成长为 Apache 顶级项目作为长期愿景。
+- **语言**：Java（JDK 21）
+- **协议**：Apache License 2.0
+- **生态**：gxstax/oryxos
+- **长期目标**：走进 Apache 基金会，努力成为 Apache 顶级项目
 
 > OryxOS 当前不是 Apache 软件基金会项目，也未获得 Apache 软件基金会背书。
-
-## 开源许可证
-
-项目尚未确定开源许可证。在根目录添加正式 `LICENSE` 文件之前，请勿假定仓库内容已获得某种开源授权。

@@ -71,15 +71,18 @@ function resolveLink(path: string) {
       </div>
     </section>
 
-    <section class="oryx-ethos" aria-label="The Oryx standard">
+    <section class="oryx-formula" aria-label="The north star">
       <div class="oryx-shell">
-        <p class="oryx-eyebrow">{{ content.ethos.eyebrow }}</p>
-        <div class="oryx-ethos-track">
-          <article v-for="item in content.ethos.items" :key="item.key" class="oryx-ethos-item">
-            <h3>{{ item.key }}</h3>
-            <p>{{ item.value }}</p>
-          </article>
+        <p class="oryx-eyebrow">{{ content.formula.eyebrow }}</p>
+        <div class="oryx-formula-equation">
+          <template v-for="(ing, i) in content.formula.ingredients" :key="ing">
+            <span class="oryx-formula-ing">{{ ing }}</span>
+            <span v-if="i < content.formula.ingredients.length - 1" class="oryx-formula-op" aria-hidden="true">+</span>
+          </template>
+          <span class="oryx-formula-eq" aria-hidden="true">=</span>
+          <span class="oryx-formula-result">{{ content.formula.result }}</span>
         </div>
+        <p class="oryx-formula-caption">{{ content.formula.caption }}</p>
       </div>
     </section>
 

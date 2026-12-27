@@ -27,3 +27,34 @@ jobs:
 
       - name: Verify Maven reactor
         run: mvn --batch-mode clean verify
+
+      - name: Upload static analysis reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: static-analysis-reports
+          path: |
+            **/target/spotbugsXml.xml
+            **/target/checkstyle-*.xml
+          if-no-files-found: warn
+
+  smoke-test:
+    name: Smoke test HTTP foundation
+    runs-on: ubuntu-latest
+    needs: verify
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Build executable application
+        run: mvn --batch-mode -DskipTests package
+
+      - name: Verify runtime endpoints
+        run: scripts/smoke-test.sh

@@ -32,9 +32,59 @@ function resolveLink(path: string) {
             {{ action.label }}
           </a>
         </div>
-        <div class="oryx-meta" aria-label="Technology highlights">
+        <div class="oryx-meta">
           <span v-for="item in content.hero.meta" :key="item">{{ item }}</span>
         </div>
+      </div>
+      <div class="oryx-container oryx-container-wide oryx-preview-wrap">
+        <div class="oryx-preview-glow" aria-hidden="true" />
+        <div class="oryx-preview" :aria-label="content.hero.preview.alt" role="img">
+          <div class="oryx-preview-bar">
+            <div class="oryx-preview-dots" aria-hidden="true"><i /><i /><i /></div>
+            <span>oryxos / runtime</span>
+            <span class="oryx-preview-bar-state">{{ content.hero.preview.state }}</span>
+          </div>
+          <div class="oryx-preview-body">
+            <aside class="oryx-preview-sidebar">
+              <span class="oryx-preview-mark">O<span>·</span></span>
+              <span class="oryx-preview-sidebar-label">{{ content.hero.preview.sidebarLabel }}</span>
+              <span
+                v-for="(item, index) in content.hero.preview.sidebarItems"
+                :key="item"
+                :class="['oryx-preview-sidebar-item', index === 0 && 'is-active']"
+              >{{ item }}</span>
+              <span class="oryx-preview-sidebar-bottom">ORYXOS / 0.1</span>
+            </aside>
+            <div class="oryx-preview-main">
+              <div class="oryx-preview-heading">
+                <div>
+                  <span class="oryx-preview-kicker">{{ content.hero.preview.kicker }}</span>
+                  <strong>{{ content.hero.preview.title }}</strong>
+                </div>
+                <span class="oryx-preview-concept">{{ content.hero.preview.concept }}</span>
+              </div>
+              <div class="oryx-preview-flow">
+                <div v-for="(step, index) in content.hero.preview.steps" :key="step.label" class="oryx-preview-step">
+                  <span class="oryx-preview-step-index">0{{ index + 1 }}</span>
+                  <span class="oryx-preview-step-icon" aria-hidden="true">{{ step.icon }}</span>
+                  <strong>{{ step.label }}</strong>
+                  <small>{{ step.detail }}</small>
+                </div>
+              </div>
+              <div class="oryx-preview-log">
+                <div class="oryx-preview-log-header">
+                  <span>{{ content.hero.preview.logTitle }}</span>
+                  <span class="oryx-preview-live">{{ content.hero.preview.logStatus }}</span>
+                </div>
+                <div v-for="line in content.hero.preview.lines" :key="line.tag" class="oryx-preview-log-line">
+                  <span>{{ line.tag }}</span><code>{{ line.text }}</code>
+                </div>
+              </div>
+              <div class="oryx-preview-footnote">{{ content.hero.preview.footnote }}</div>
+            </div>
+          </div>
+        </div>
+        <p class="oryx-preview-caption">{{ content.hero.preview.caption }}</p>
       </div>
     </section>
 
@@ -77,7 +127,7 @@ function resolveLink(path: string) {
           <p>{{ content.architecture.description }}</p>
         </header>
         <div class="oryx-architecture-frame">
-          <img :src="withBase('/architecture.svg')" :alt="content.architecture.alt">
+          <img :src="withBase(content.architecture.image)" :alt="content.architecture.alt">
         </div>
       </div>
     </section>

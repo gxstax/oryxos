@@ -2,7 +2,7 @@
 
 OryxOS 让所有触发方式进入同一条运行链路，并把编排逻辑与可替换能力分离。
 
-![OryxOS 系统架构](/architecture.svg)
+<div class="oryx-doc-diagram"><img src="/architecture.svg" alt="OryxOS 从接入到持久化的统一运行链路架构图"></div>
 
 ## 分层
 

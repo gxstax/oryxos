@@ -6,6 +6,21 @@ export interface HomeContent {
     description: string
     actions: Array<{ label: string; href: string; primary?: boolean }>
     meta: string[]
+    preview: {
+      alt: string
+      state: string
+      kicker: string
+      title: string
+      concept: string
+      sidebarLabel: string
+      sidebarItems: string[]
+      steps: Array<{ icon: string; label: string; detail: string }>
+      logTitle: string
+      logStatus: string
+      lines: Array<{ tag: string; text: string }>
+      footnote: string
+      caption: string
+    }
   }
   problems: {
     eyebrow: string
@@ -19,6 +34,7 @@ export interface HomeContent {
     title: string
     description: string
     alt: string
+    image: string
   }
   capabilities: {
     eyebrow: string
@@ -82,6 +98,30 @@ export const enContent: HomeContent = {
       { label: 'GitHub', href: 'https://github.com/gxstax/oryxos' },
     ],
     meta: ['JDK 21', 'Spring Boot 3', 'Private deployment', 'MCP-ready'],
+    preview: {
+      alt: 'Conceptual diagram of the planned OryxOS runtime path, not a working product interface',
+      state: 'DESIGN PREVIEW',
+      kicker: 'SHARED RUNTIME / CONCEPT',
+      title: 'One path for every agent.',
+      concept: 'PLANNED ARCHITECTURE',
+      sidebarLabel: 'WORKSPACE',
+      sidebarItems: ['◇  AgentService', '↗  Providers', '⌘  Tools', '▤  Sessions'],
+      steps: [
+        { icon: '↗', label: 'Trigger', detail: 'CLI · API · Schedule' },
+        { icon: '◇', label: 'AgentService', detail: 'One entry point' },
+        { icon: '◎', label: 'ReActLoop', detail: 'Reason · Act · Observe' },
+        { icon: '⌘', label: 'Capabilities', detail: 'Provider · Memory · Tool' },
+      ],
+      logTitle: 'DESIGN CONTRACT',
+      logStatus: 'CORE PATH',
+      lines: [
+        { tag: '01 / ROUTE', text: 'All triggers converge on AgentService' },
+        { tag: '02 / EXECUTE', text: 'Tool calls pass through one executor' },
+        { tag: '03 / RECORD', text: 'Sessions and calls persist to SQLite' },
+      ],
+      footnote: 'AGENT DEFINITIONS IN FILES   /   RUNTIME STATE IN SQLITE',
+      caption: 'Architecture concept · The runtime features shown above are planned, not yet available.',
+    },
   },
   problems: {
     eyebrow: 'WHY ORYXOS',
@@ -129,6 +169,7 @@ export const enContent: HomeContent = {
     description:
       'CLI, REST and scheduled tasks converge on AgentService and the OryxOS-managed ReAct loop. Capabilities stay replaceable behind stable boundaries.',
     alt: 'OryxOS architecture showing access, engine, capability and infrastructure layers',
+    image: '/architecture-en.svg',
   },
   capabilities: {
     eyebrow: 'RUNTIME FOUNDATIONS',
@@ -266,6 +307,30 @@ export const zhContent: HomeContent = {
       { label: 'GitHub', href: 'https://github.com/gxstax/oryxos' },
     ],
     meta: ['JDK 21', 'Spring Boot 3', '私有化部署', 'MCP-ready'],
+    preview: {
+      alt: 'OryxOS 规划中的统一运行链路概念图，并非可用的产品界面',
+      state: '设计预览',
+      kicker: '共享运行时 / 概念演示',
+      title: '每个 Agent，同一条运行链路。',
+      concept: '规划中的架构',
+      sidebarLabel: '工作区',
+      sidebarItems: ['◇  AgentService', '↗  模型服务', '⌘  工具', '▤  会话'],
+      steps: [
+        { icon: '↗', label: '触发入口', detail: 'CLI · API · 调度' },
+        { icon: '◇', label: 'AgentService', detail: '统一入口' },
+        { icon: '◎', label: 'ReActLoop', detail: '思考 · 行动 · 观察' },
+        { icon: '⌘', label: '共享能力', detail: '模型 · 记忆 · 工具' },
+      ],
+      logTitle: '设计契约',
+      logStatus: '核心链路',
+      lines: [
+        { tag: '01 / 入口', text: '所有触发入口汇聚到 AgentService' },
+        { tag: '02 / 执行', text: 'Tool 调用统一经过执行器' },
+        { tag: '03 / 留痕', text: 'Session 与调用记录持久化到 SQLite' },
+      ],
+      footnote: 'AGENT 定义存于文件   /   运行状态存于 SQLITE',
+      caption: '架构概念图 · 图中运行时能力仍在规划中，尚未作为产品提供。',
+    },
   },
   problems: {
     eyebrow: '为什么选择 ORYXOS',
@@ -301,6 +366,7 @@ export const zhContent: HomeContent = {
     description:
       'CLI、REST 和定时任务统一进入 AgentService 与 OryxOS 自主管理的 ReAct 循环，能力通过稳定边界保持可替换。',
     alt: 'OryxOS 接入层、引擎层、能力层和基础设施层架构图',
+    image: '/architecture.svg',
   },
   capabilities: {
     eyebrow: '运行时地基',

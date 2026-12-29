@@ -1,125 +1,105 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1140" viewBox="0 0 1600 1140" role="img" aria-labelledby="title desc">
   <title id="title">OryxOS 总体架构</title>
-  <desc id="desc">OryxOS 的 CLI、REST API 和调度入口汇聚到 AgentService，进入 ReActLoop，再统一调用 Prompt、Provider、Memory 和 Tool 子系统，底层连接工作区、模型、SQLite 和企业系统。</desc>
-
+  <desc id="desc">CLI、REST API 和调度入口汇聚到 AgentService，再进入 OryxOS 自主管理的 ReActLoop；PromptBuilder 与 ToolExecutor 为循环提供支持。Provider、Memory 和 Tool 能力连接 Workspace 与 SQLite 持久化边界。本图展示规划中的核心架构，并非已实现的产品界面。</desc>
   <defs>
-    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.08"/>
-    </filter>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-      <path d="M0 0 L10 5 L0 10 Z" fill="#475569"/>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#d8dfdc" opacity=".48"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#087d90"/>
     </marker>
-    <marker id="arrowMuted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-      <path d="M0 0 L10 5 L0 10 Z" fill="#94a3b8"/>
+    <marker id="arrowSoft" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#92aaa5"/>
     </marker>
     <style>
-      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 42px; font-weight: 700; fill: #0f172a; }
-      .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 20px; font-weight: 400; fill: #64748b; }
-      .layer-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 21px; font-weight: 700; fill: #334155; letter-spacing: 0.04em; }
-      .card-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 23px; font-weight: 700; fill: #0f172a; }
-      .card-subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 17px; font-weight: 400; fill: #64748b; }
-      .legend { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 16px; font-weight: 400; fill: #64748b; }
-      .flow { fill: none; stroke: #475569; stroke-width: 3; marker-end: url(#arrow); }
-      .bus { fill: none; stroke: #475569; stroke-width: 3; }
-      .dependency { fill: none; stroke: #94a3b8; stroke-width: 2.5; stroke-dasharray: 8 7; marker-end: url(#arrowMuted); }
+      text { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+      .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; letter-spacing: 2px; }
+      .ink { fill: #202324; }
+      .muted { fill: #687573; }
+      .accent { fill: #087d90; }
+      .label { font-size: 15px; font-weight: 600; }
+      .heading { font-size: 23px; font-weight: 600; letter-spacing: -.5px; }
+      .detail { font-size: 16px; }
+      .flow { fill: none; stroke: #087d90; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+      .branch { fill: none; stroke: #92aaa5; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 5 7; }
+      .card { fill: #fff; stroke: #dfe5e1; stroke-width: 1.5; }
+      .band { fill: #f6f7f5; stroke: #e4e9e5; stroke-width: 1.5; }
     </style>
   </defs>
 
-  <rect width="1600" height="1000" fill="#f8fafc"/>
+  <rect width="1600" height="1140" fill="#fbfaf9"/>
+  <rect width="1600" height="1140" fill="url(#dots)"/>
+  <rect x="64" y="48" width="28" height="3" rx="1.5" fill="#087d90"/>
+  <text x="106" y="55" class="mono accent" font-size="15">ORYXOS / SYSTEM DESIGN</text>
+  <text x="64" y="122" class="ink" font-size="48" font-weight="600" letter-spacing="-2">一个运行时，一条执行链路。</text>
+  <rect x="1236" y="83" width="300" height="42" rx="21" fill="#eef6f3" stroke="#cbded9"/>
+  <circle cx="1262" cy="104" r="4" fill="#087d90"/>
+  <text x="1280" y="109" class="accent" font-size="16" font-weight="600">规划中的核心架构</text>
+  <line x1="64" y1="151" x2="1536" y2="151" stroke="#e1e6e2"/>
 
-  <text x="80" y="64" class="title">OryxOS 总体架构</text>
-  <text x="80" y="98" class="subtitle">统一入口 · 自主管理 ReAct 循环 · 可插拔能力 · 私有化基础设施</text>
+  <!-- Access: three triggers converge before entering the engine. -->
+  <rect x="64" y="174" width="1472" height="160" rx="10" class="band"/>
+  <text x="98" y="209" class="mono accent label">01 / 接入层</text>
+  <text x="1436" y="209" text-anchor="end" class="mono muted" font-size="12">TRIGGERS</text>
+  <rect x="250" y="228" width="340" height="82" rx="7" class="card"/>
+  <rect x="630" y="228" width="340" height="82" rx="7" class="card"/>
+  <rect x="1010" y="228" width="340" height="82" rx="7" class="card"/>
+  <text x="274" y="260" class="ink heading">CLI Channel</text>
+  <text x="274" y="287" class="muted detail">本地交互与调试</text>
+  <text x="654" y="260" class="ink heading">REST API</text>
+  <text x="654" y="287" class="muted detail">业务系统集成</text>
+  <text x="1034" y="260" class="ink heading">AgentScheduler</text>
+  <text x="1034" y="287" class="muted detail">定时触发</text>
 
-  <line x1="1140" y1="72" x2="1190" y2="72" class="flow"/>
-  <text x="1204" y="78" class="legend">调用链路</text>
-  <line x1="1330" y1="72" x2="1380" y2="72" class="dependency"/>
-  <text x="1394" y="78" class="legend">依赖关系</text>
+  <!-- Engine: AgentService owns the entry point; OryxOS owns the loop. -->
+  <rect x="64" y="392" width="1472" height="248" rx="10" class="band"/>
+  <path d="M420 310V358 M800 310V358 M1180 310V358 M420 358H1180 M800 358V410" class="flow" marker-end="url(#arrow)"/>
+  <text x="98" y="427" class="mono accent label">02 / 引擎层</text>
+  <text x="1436" y="427" text-anchor="end" class="mono muted" font-size="12">SINGLE RUNTIME PATH</text>
+  <rect x="280" y="420" width="1040" height="62" rx="7" fill="#fff" stroke="#b8d4cd" stroke-width="1.5"/>
+  <rect x="280" y="420" width="5" height="62" rx="2.5" fill="#087d90"/>
+  <text x="310" y="460" class="ink heading">AgentService</text>
+  <text x="1276" y="458" text-anchor="end" class="muted detail">统一编排入口</text>
+  <path d="M800 482V505" class="flow" marker-end="url(#arrow)"/>
+  <rect x="280" y="510" width="1040" height="103" rx="7" fill="#242d2d"/>
+  <text x="310" y="554" fill="#f2f6f3" font-size="27" font-weight="600">ReActLoop</text>
+  <text x="310" y="585" fill="#afc1bb" font-size="16">思考 · 行动 · 观察 · 循环</text>
+  <rect x="866" y="532" width="192" height="57" rx="5" fill="#344141" stroke="#526663"/>
+  <rect x="1070" y="532" width="213" height="57" rx="5" fill="#344141" stroke="#526663"/>
+  <text x="962" y="567" text-anchor="middle" fill="#dcece7" font-size="17" font-weight="500">PromptBuilder</text>
+  <text x="1176" y="567" text-anchor="middle" fill="#dcece7" font-size="17" font-weight="500">ToolExecutor</text>
 
-  <!-- Access layer -->
-  <rect x="80" y="130" width="1440" height="150" rx="24" fill="#eff6ff" stroke="#bfdbfe" stroke-width="2"/>
-  <text x="112" y="164" class="layer-title">接入层</text>
+  <!-- Capabilities remain replaceable behind engine contracts. -->
+  <rect x="64" y="700" width="1472" height="180" rx="10" class="band"/>
+  <path d="M800 613V673 M320 673H1280 M320 673V742 M800 673V742 M1280 673V742" class="flow"/>
+  <path d="M320 730V742 M800 730V742 M1280 730V742" class="flow" marker-end="url(#arrow)"/>
+  <text x="98" y="735" class="mono accent label">03 / 能力层</text>
+  <text x="1436" y="735" text-anchor="end" class="mono muted" font-size="12">STABLE CONTRACTS</text>
+  <rect x="140" y="750" width="360" height="94" rx="7" class="card"/>
+  <rect x="620" y="750" width="360" height="94" rx="7" class="card"/>
+  <rect x="1100" y="750" width="360" height="94" rx="7" class="card"/>
+  <circle cx="165" cy="779" r="5" fill="#087d90"/>
+  <circle cx="645" cy="779" r="5" fill="#087d90"/>
+  <circle cx="1125" cy="779" r="5" fill="#087d90"/>
+  <text x="181" y="785" class="ink heading">Provider</text>
+  <text x="164" y="816" class="muted detail">显式模型映射</text>
+  <text x="661" y="785" class="ink heading">Memory</text>
+  <text x="644" y="816" class="muted detail">会话与长期记忆</text>
+  <text x="1141" y="785" class="ink heading">Tool 子系统</text>
+  <text x="1124" y="816" class="muted detail">Registry · Sandbox · MCP</text>
 
-  <g filter="url(#shadow)">
-    <rect x="220" y="185" width="300" height="70" rx="15" fill="#ffffff" stroke="#93c5fd" stroke-width="2"/>
-    <rect x="650" y="185" width="300" height="70" rx="15" fill="#ffffff" stroke="#93c5fd" stroke-width="2"/>
-    <rect x="1080" y="185" width="300" height="70" rx="15" fill="#ffffff" stroke="#93c5fd" stroke-width="2"/>
-  </g>
-
-  <text x="370" y="216" text-anchor="middle" class="card-title">CLI Channel</text>
-  <text x="370" y="241" text-anchor="middle" class="card-subtitle">本地交互与调试</text>
-  <text x="800" y="216" text-anchor="middle" class="card-title">REST API</text>
-  <text x="800" y="241" text-anchor="middle" class="card-subtitle">业务系统集成</text>
-  <text x="1230" y="216" text-anchor="middle" class="card-title">Agent Scheduler</text>
-  <text x="1230" y="241" text-anchor="middle" class="card-subtitle">Cron 自动触发</text>
-
-  <!-- One clean convergence bus -->
-  <path d="M370 255 V300 M800 255 V300 M1230 255 V300 M370 300 H1230" class="bus"/>
-  <path d="M800 300 V320" class="bus"/>
-
-  <!-- Engine layer -->
-  <rect x="80" y="320" width="1440" height="240" rx="24" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="2"/>
-  <text x="112" y="354" class="layer-title">引擎层</text>
-  <path d="M800 320 V370" class="flow"/>
-
-  <g filter="url(#shadow)">
-    <rect x="610" y="370" width="380" height="72" rx="18" fill="#ffffff" stroke="#a78bfa" stroke-width="2.5"/>
-    <rect x="610" y="470" width="380" height="72" rx="18" fill="#ffffff" stroke="#8b5cf6" stroke-width="2.5"/>
-  </g>
-
-  <text x="800" y="400" text-anchor="middle" class="card-title">AgentService</text>
-  <text x="800" y="426" text-anchor="middle" class="card-subtitle">CLI、API 与调度器的统一编排入口</text>
-  <text x="800" y="500" text-anchor="middle" class="card-title">ReActLoop</text>
-  <text x="800" y="526" text-anchor="middle" class="card-subtitle">Reason · Act · Observe · 最大迭代控制</text>
-
-  <path d="M800 442 V470" class="flow"/>
-
-  <!-- Capability layer -->
-  <rect x="80" y="600" width="1440" height="180" rx="24" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="2"/>
-  <text x="112" y="634" class="layer-title">能力层</text>
-
-  <!-- One branch bus, no crossing lines -->
-  <path d="M800 542 V655 M280 655 H1320" class="bus"/>
-  <path d="M280 655 V680" class="flow"/>
-  <path d="M620 655 V680" class="flow"/>
-  <path d="M980 655 V680" class="flow"/>
-  <path d="M1320 655 V680" class="flow"/>
-
-  <g filter="url(#shadow)">
-    <rect x="150" y="680" width="260" height="80" rx="16" fill="#ffffff" stroke="#6ee7b7" stroke-width="2"/>
-    <rect x="490" y="680" width="260" height="80" rx="16" fill="#ffffff" stroke="#6ee7b7" stroke-width="2"/>
-    <rect x="850" y="680" width="260" height="80" rx="16" fill="#ffffff" stroke="#6ee7b7" stroke-width="2"/>
-    <rect x="1190" y="680" width="260" height="80" rx="16" fill="#ffffff" stroke="#6ee7b7" stroke-width="2"/>
-  </g>
-
-  <text x="280" y="713" text-anchor="middle" class="card-title">PromptBuilder</text>
-  <text x="280" y="740" text-anchor="middle" class="card-subtitle">指令 · 历史 · Tool Schema</text>
-
-  <text x="620" y="713" text-anchor="middle" class="card-title">ProviderService</text>
-  <text x="620" y="740" text-anchor="middle" class="card-subtitle">显式模型映射</text>
-
-  <text x="980" y="713" text-anchor="middle" class="card-title">MemoryService</text>
-  <text x="980" y="740" text-anchor="middle" class="card-subtitle">Session · 长期记忆</text>
-
-  <text x="1320" y="713" text-anchor="middle" class="card-title">Tool 子系统</text>
-  <text x="1320" y="740" text-anchor="middle" class="card-subtitle">Executor · Sandbox · Registry</text>
-
-  <!-- Infrastructure layer -->
-  <rect x="80" y="820" width="1440" height="140" rx="24" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
-  <text x="112" y="854" class="layer-title">基础设施与外部依赖</text>
-
-  <rect x="150" y="882" width="260" height="56" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
-  <rect x="490" y="882" width="260" height="56" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
-  <rect x="850" y="882" width="260" height="56" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
-  <rect x="1190" y="882" width="260" height="56" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
-
-  <text x="280" y="918" text-anchor="middle" class="card-title">Workspace 文件</text>
-  <text x="620" y="918" text-anchor="middle" class="card-title">云端 / 本地 LLM</text>
-  <text x="980" y="918" text-anchor="middle" class="card-title">SQLite</text>
-  <text x="1320" y="918" text-anchor="middle" class="card-title">MCP / 企业系统</text>
-
-  <!-- Strictly vertical dependency lines -->
-  <path d="M280 760 V882" class="dependency"/>
-  <path d="M620 760 V882" class="dependency"/>
-  <path d="M980 760 V882" class="dependency"/>
-  <path d="M1320 760 V882" class="dependency"/>
+  <!-- Persistence distinguishes user-maintained files from runtime records. -->
+  <rect x="64" y="922" width="1472" height="168" rx="10" class="band"/>
+  <path d="M800 844V905 M450 905H1150 M450 905V965 M1150 905V965" class="branch"/>
+  <path d="M450 949V965 M1150 949V965" class="branch" marker-end="url(#arrowSoft)"/>
+  <text x="98" y="957" class="mono accent label">04 / 基础设施</text>
+  <text x="1436" y="957" text-anchor="end" class="mono muted" font-size="12">PERSISTENCE BOUNDARY</text>
+  <rect x="140" y="972" width="620" height="84" rx="7" class="card"/>
+  <rect x="840" y="972" width="620" height="84" rx="7" class="card"/>
+  <text x="164" y="1005" class="ink heading">Workspace 文件</text>
+  <text x="164" y="1033" class="muted detail">Agent 定义 · Skill · Markdown Memory</text>
+  <text x="864" y="1005" class="ink heading">SQLite</text>
+  <text x="864" y="1033" class="muted detail">Session · tool_invocations · llm_calls</text>
+  <text x="64" y="1120" class="mono muted" font-size="12" letter-spacing="1">设计视图  /  非已实现的产品界面</text>
+  <text x="1536" y="1120" text-anchor="end" class="mono muted" font-size="12" letter-spacing="1">ORYXOS  /  CORE</text>
 </svg>

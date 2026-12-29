@@ -2,7 +2,7 @@
 
 OryxOS keeps every trigger on one runtime path and separates orchestration from replaceable capabilities.
 
-![OryxOS architecture](/architecture.svg)
+<div class="oryx-doc-diagram"><img src="/architecture-en.svg" alt="OryxOS architecture showing the unified path from access to persistence"></div>
 
 ## Layers
 

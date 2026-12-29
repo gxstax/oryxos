@@ -10,7 +10,7 @@
   "bugs": {
     "url": "https://github.com/gxstax/oryxos/issues"
   },
-  "homepage": "https://oryxos.gxstax.com",
+  "homepage": "https://gxstax.github.io/oryxos/",
   "scripts": {
     "dev": "vitepress dev .",
     "build": "vitepress build .",

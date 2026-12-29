@@ -60,8 +60,8 @@ OryxOS 的第一块核心能力是 Provider，也就是对接大模型（LLM）�
 
 **第零步（前置）：Profile 的解析加载，这节一并交付。** Provider 是整个系统里第一个消费 Profile 的模块（要从里面读 provider 名、model、温度），所以 Profile 从 YAML 变成 Java 对象这件事归这节负责，包含三样：
 
-- **`Profile`**：一个承载全部字段的记录类——`name`、`description`、`identity`、`provider`（name/model/temperature）、`tools`、`skills`、`mcp_servers`、`channels`、`notify_channels`、`schedules`、`bootstrap`、`settings`。后面每节用到哪个字段就取哪个字段，类本身这节就建全。
-- **`ProfileLoader`**：启动时扫 `.oryxos/profiles/` 下所有 YAML，用 SnakeYAML 解析成 `Profile`，逐个做合法性校验（本节先校验"provider 名能在全局层找到"这一条，后面各节的字段各自补自己的校验规则）。坏的 Profile 记错误日志、不阻断启动。
+- **`Profile`**：一个承载运行配置的记录类——`name`、`description`、`identity`、`provider`（name/model/temperature）、`tools`、`mcp_servers`、`channels`、`schedules`、`bootstrap`、`settings`。`skills` 不进 frontmatter，由 Agent 目录里的受控软连接表达；`notify_channels` 是 SQLite 全局注册表，不属于 Profile。
+- **本节只交付 Profile 模型**：不恢复已经取消的 `.oryxos/profiles/`，也不实现 `ProfileLoader`。后续由 `AgentLoader.deriveProfile(agentDir)` 从 `.oryxos/agents/<name>/AGENT.md` frontmatter 派生 Profile；本节 Provider 测试直接构造 Profile。
 - **`ProfileRegistry`**：解析好的 Profile 放进内存索引（`Map<String, Profile>`），按 name 查找。29 节会给它补运行时 `register()` 方法，现在只有启动扫描这一条注册路径。
 
 **第一步：配置分两层，别搞混。** Provider 相关的配置其实分两层，职责不一样：
@@ -80,14 +80,17 @@ oryxos:
 ```
 
 ```yaml
-# .oryxos/profiles/ops-agent.yaml —— Profile 层：这个 Agent 具体怎么用
+# .oryxos/agents/ops-agent/AGENT.md 的 frontmatter —— Agent 具体怎么用
+---
+name: ops-agent
 provider:
   name: deepseek        # 必须能在全局层的 providers 列表里找到同名项
-  model: deepseek-chat  # 用哪个模型，Profile 自己定
+  model: deepseek-chat  # 用哪个模型，Agent 自己定
   temperature: 0.7
+---
 ```
 
-两层各管一段：全局层只管"连接"（provider 存不存在、key 有没有），Profile 层管"调用参数"（用哪个 model、什么温度）。Profile 引用的 `provider.name` 如果在全局层找不到同名项，必须直接报错，不能悄悄用错或者留空跑过去。
+两层各管一段：全局层只管“连接”（provider 存不存在、key 有没有），Agent frontmatter 派生出的 Profile 管“调用参数”（用哪个 model、什么温度）。Profile 引用的 `provider.name` 如果在全局层找不到同名项，必须直接报错，不能悄悄用错或者留空跑过去。
 
 `${DEEPSEEK_API_KEY}` 表示运行时从环境变量取，代码和配置文件里都不会出现真实 key。
 
@@ -130,16 +133,16 @@ public Response chat(String sessionId, Profile profile, Prompt prompt) {
 
 **第四步：工具适配和审计。** 适配器负责把我们自己的 `OryxTool` 的参数说明（`getInputSchema()`）转成 Spring AI 的工具描述——注意，还是只翻译、不执行。
 
-审计要记两种情况：调用**成功**，把 provider、model、token 用量写进 `llm_calls`；调用**失败**（超时、限流、模型报错），也要写一条，`success` 记 `false`、`error_message` 记原因。所以 `llm_calls` 表本身得有 `success`/`error_message` 这两列——不然模型调用失败时，这次事故在数据库里完全没有痕迹，跟工具那边的 `tool_invocations` 表比就不对称，"可审计"这个卖点就打了折扣。这张表的 JPA 实体、Repository 和建表脚本也归这节交付；注意 SQLite 的 `ALTER TABLE` 很弱，建表用手工维护的脚本，别指望 `hibernate.ddl-auto=update` 做迁移。
+审计要记两种情况：调用**成功**，把 provider、model、token 用量写进 `llm_calls`；调用**失败**（超时、限流、模型报错），也要写一条，`success` 记 `false`、`error_message` 记原因。所以 `llm_calls` 表本身得有 `success`/`error_message` 这两列——不然模型调用失败时，这次事故在数据库里完全没有痕迹，跟工具那边的 `tool_invocations` 表比就不对称，“可审计”这个卖点就打了折扣。这张表的 JPA 实体、Repository 和 SQLite/PostgreSQL 同版本号 Flyway 双轨迁移也归这节交付；保持 `hibernate.ddl-auto=none`。
 
 **有几样先别做。** fallback（一家挂了换另一家）、hedge racing（同时发几家抢最快的）、熔断，这些都放到扩展阶段；现在故障就直接把错误抛给上层。成本看板也放后面，眼下只落 `llm_calls` 这张表，够审计用就够了。核心阶段的目标是"能稳定调通一次"，别一上来就求全。
 
 **本节交付物**（Spec-Kit 拆解锚点）：
 
-- 代码：`Profile`、`ProfileLoader`、`ProfileRegistry`、`ProviderService`（含 `chat(sessionId, Profile, Prompt)`）、工具格式适配器、`LlmCall` 实体 + `LlmCallRepository`
-- 测试：`ProfileLoaderTest`、`ProviderServiceTest`、`ToolSchemaAdapterTest`、`LlmCallRepositoryTest`、`ProviderSmokeIT`（见第四部分的验收 harness）
-- 配置：`application.yaml` 的 `oryxos.providers` 全局层；Profile YAML 的 `provider` 段
-- 表：`llm_calls`（含 `success`/`error_message` 列，手工建表脚本）
+- 代码：`Profile`、`ProfileRegistry`、`ProviderService`（含 `chat(sessionId, Profile, Prompt)`）、工具格式适配器、`LlmCall` 实体 + `LlmCallRepository`
+- 测试：`ProfileTest`、`ProviderServiceTest`、`ToolSchemaAdapterTest`、`LlmCallRepositoryTest`、`ProviderSmokeIT`（见第四部分的验收 harness）
+- 配置：`application.yaml` 的 `oryxos.providers` 全局层；`AGENT.md` frontmatter 的 `provider` 段
+- 表：`llm_calls`（含 `success`/`error_message` 列；SQLite/PostgreSQL 同版本号 Flyway 双轨迁移）
 
 ---
 
@@ -156,7 +159,7 @@ public Response chat(String sessionId, Profile profile, Prompt prompt) {
 
 | 测试类 | 覆盖的验收点 |
 |---|---|
-| `ProfileLoaderTest` | 合法 YAML 全字段解析；引用不存在的 provider 报错清晰；坏文件不阻断其余加载；`${ENV}` 占位从环境变量解析 |
+| `ProfileTest` | Profile 全字段构造；provider name/model/temperature 保真；默认集合不可为空；Profile 模型不包含 `skills`/`notify_channels` |
 | `ProviderServiceTest` | 双 provider 按名路由不串台；未知名抛异常；成功/失败都落审计；自动执行关闭 |
 | `ToolSchemaAdapterTest` | `OryxTool` 的 schema 翻译成 Spring AI 格式后字段一一对齐；只翻译、产物里不含任何执行逻辑 |
 | `LlmCallRepositoryTest` | 手工建表脚本建出的 `llm_calls` 能存能读，`success`/`error_message` 两列真实存在 |
@@ -200,7 +203,7 @@ void 带工具schema调用_请求里关闭了自动执行() {
 
 第一个测的是坑一（显式映射），第三个测的是坑二（关自动执行）——**每个"想清楚"阶段点过名的坑，都应该有一个对应的回归测试**，这样坑就被永久钉死了，后来的人改不回去。第二个测的是最容易漏的失败审计路径：注意断言的不是"没抛异常"，而是"抛了异常**并且**审计先落了账"。
 
-**`LlmCallRepositoryTest` 的一个讲究**：建表要走那份手工脚本（测试里执行 `schema.sql`），不要让 Hibernate 自动建——不然测试绿了、生产上跑真脚本时列名对不上，白测。
+**`LlmCallRepositoryTest` 的一个讲究**：建表必须走生产同款 Flyway 迁移，不要让 Hibernate 自动建。SQLite 与 PostgreSQL 的迁移使用同一版本号，测试至少执行 SQLite 轨并核对 `success`/`error_message` 两列真实存在；PostgreSQL 语法由迁移门禁校验。
 
 **集成冒烟 `ProviderSmokeIT`**：一个方法，读环境变量里的真 key、真调一次、断言拿到非空响应且 `llm_calls` 多了一条 `success=true`。跑法：
 

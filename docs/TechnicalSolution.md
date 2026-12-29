@@ -114,7 +114,7 @@ OryxOS 的整体架构按"五大核心能力加支撑模块"组织。五大核�
 
 ### 3. 核心能力一：对接 LLM（Provider 抽象）
 
-LLM 调用的复杂度都被 **Spring AI Alibaba** 吸收掉了。OryxOS 在其上做一层薄包装，把 Spring AI 的 `ChatClient` 转成 OryxOS 内部的 **`ProviderService`** 抽象。
+LLM 调用的协议复杂度由 **Spring AI Alibaba** 吸收。OryxOS 在其上做一层薄包装，把显式映射的 Spring AI **`ChatModel`** 统一封装成 OryxOS 内部的 **`ProviderService`**；不使用 `ChatClient` 的自动工具执行。
 
 #### 3.1 模块组成
 
@@ -588,7 +588,7 @@ session list
 
 通过 Spring Data JPA 集成，`application.yaml` 配置数据源指向 `.oryxos/oryxos.db`。
 
-> **工程风险提示：** SQLite 本身 `ALTER TABLE` 能力有限，`hibernate.ddl-auto=update` 在 SQLite 上对表结构演进的支持很弱。核心阶段首次建表用 `update` 可以，但表结构后续演进时不要依赖 `update` 自动迁移，需要手动维护建表脚本或引入 Flyway/Liquibase。
+> **工程约束：** 表结构统一由 Flyway 管理，迁移脚本在 `db/migration/sqlite/` 与 `db/migration/postgresql/` 双轨目录，同一变更使用同一版本号、只增不改。保持 `hibernate.ddl-auto=none`，不要依赖 SQLite 的 `ALTER TABLE` 或 Hibernate 自动迁移。
 
 核心表五张：
 
@@ -599,6 +599,25 @@ session list
 5. **`task_executions`**：定时任务每次执行的历史，成功失败都记（第 28 节，见 8.5）
 
 > **相对原方案的调整：** `tool_invocations` 和 `llm_calls` 在核心阶段就做写入（不一定做查询接口），因为"可审计"是 OryxOS 的差异化卖点之一，审计数据的地基应该 day one 就立起来，纯靠日志后期要做审计还得反解析返工。查询接口和审计报表放扩展阶段，但写入核心阶段就有。`scheduled_tasks`/`task_executions` 是第 28 节把"定时任务"做成可查可管的一等公民时补的两张表，让任务状态与执行历史重启不丢（见 8.5）。
+
+**`llm_calls` 实体字段：**
+
+| 字段 | 说明 |
+| --- | --- |
+| `id` | 主键，自增 |
+| `session_id` | 关联 Session |
+| `provider` | Provider 名称 |
+| `model` | 模型名 |
+| `prompt_tokens` | 输入 token 数 |
+| `completion_tokens` | 输出 token 数 |
+| `total_tokens` | 总 token 数 |
+| `success` | 调用是否成功 |
+| `error_message` | 失败原因（可空，不保存密钥或敏感响应） |
+| `trace_id` | 单轮 Trace 标识（可空） |
+| `duration_ms` | 调用耗时 |
+| `created_at` | 调用时间 |
+
+SQLite 与 PostgreSQL 使用同版本号 Flyway 双轨迁移创建该表；成功与失败调用都必须写入。
 
 **`sessions` 实体字段：**
 

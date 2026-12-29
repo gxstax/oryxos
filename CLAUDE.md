@@ -263,6 +263,8 @@ settings:
 | `prompt_tokens` | INT | 输入 token 数 |
 | `completion_tokens` | INT | 输出 token 数 |
 | `total_tokens` | INT | 总 token 数 |
+| `success` | BOOLEAN | 是否调用成功 |
+| `error_message` | TEXT | 失败原因（可空；不存密钥或敏感响应） |
 | `trace_id` | VARCHAR(64) | 单轮处理串联标识（021，可空；与 tool_invocations/agent_executions 同值） |
 | `duration_ms` | BIGINT | 调用耗时 |
 | `created_at` | TIMESTAMP | 调用时间 |

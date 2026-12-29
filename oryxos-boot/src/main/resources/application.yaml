@@ -4,15 +4,21 @@ server:
 spring:
   application:
     name: oryxos
+  ai:
+    # OryxOS constructs named ChatModel instances explicitly from oryxos.providers.
+    dashscope:
+      enabled: false
   threads:
     virtual:
       enabled: true
   mvc:
     problemdetails:
       enabled: true
-  autoconfigure:
-    # Persistence remains disabled until storage configuration is introduced.
-    exclude: org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+  datasource:
+    url: ${ORYXOS_DATABASE_URL:jdbc:sqlite:${ORYXOS_ROOT:.oryxos}/oryxos.db}
+    driver-class-name: ${ORYXOS_DATABASE_DRIVER:org.sqlite.JDBC}
+  flyway:
+    locations: classpath:db/migration/{vendor}
   jpa:
     hibernate:
       ddl-auto: none
@@ -46,3 +52,7 @@ info:
   application:
     name: ${spring.application.name}
     version: 0.1.0-SNAPSHOT
+
+oryxos:
+  # Bind entries through ORYXOS_PROVIDERS_<index>_* environment variables.
+  providers: []

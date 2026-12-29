@@ -6,7 +6,7 @@ import { withBase } from 'vitepress'
 
 OryxOS — an Agent Harness OS — keeps every trigger on one runtime path and separates orchestration from replaceable capabilities. Its five core capabilities (connect LLMs, ReAct loop, memory, tools, external service) sit behind stable contracts.
 
-<img :src="withBase('/images/oryxos-architecture.svg')" alt="OryxOS architecture with access, engine, capability and foundation layers">
+<div class="oryx-doc-diagram"><img :src="withBase('/architecture-en.svg')" alt="OryxOS architecture showing the unified path from access to persistence"></div>
 
 ## Layers
 

@@ -1,59 +1,52 @@
-export interface HomeAction {
-  label: string
-  href: string
-  primary?: boolean
-}
-
 export interface HomeContent {
-  labels: {
-    planned: string
-    target: string
-    current: string
-    architectureImage: string
-  }
   hero: {
     badge: string
     title: string
     tagline: string
     description: string
-    actions: HomeAction[]
+    actions: Array<{ label: string; href: string; primary?: boolean }>
     meta: string[]
-    signalLabel: string
-    signals: Array<{ key: string; value: string; state: 'ready' | 'planned' }>
+    preview: {
+      alt: string
+      state: string
+      kicker: string
+      title: string
+      concept: string
+      sidebarLabel: string
+      sidebarItems: string[]
+      steps: Array<{ icon: string; label: string; detail: string }>
+      logTitle: string
+      logStatus: string
+      lines: Array<{ tag: string; text: string }>
+      footnote: string
+      caption: string
+    }
   }
-  formula: {
-    eyebrow: string
-    ingredients: string[]
-    result: string
-    caption: string
-  }
-  rationale: {
+  problems: {
     eyebrow: string
     title: string
     description: string
-    items: Array<{ index: string; title: string; description: string; note: string }>
+    points: Array<{ title: string; description: string }>
+    comparisons: Array<{ label: string; positive: boolean; items: string[] }>
   }
   architecture: {
     eyebrow: string
     title: string
     description: string
     alt: string
-    layers: Array<{ index: string; name: string; detail: string }>
+    image: string
   }
   capabilities: {
     eyebrow: string
     title: string
     description: string
-    items: Array<{ index: string; title: string; description: string; detail: string }>
-  }
-  principles: {
-    eyebrow: string
-    title: string
-    description: string
-    items: Array<{ title: string; description: string }>
-    securityTitle: string
-    securityDescription: string
-    securityItems: Array<{ key: string; title: string; description: string }>
+    items: Array<{
+      icon: string
+      title: string
+      description: string
+      status: string
+      code: string
+    }>
   }
   scenarios: {
     eyebrow: string
@@ -61,433 +54,430 @@ export interface HomeContent {
     description: string
     items: Array<{ title: string; description: string }>
   }
-  progress: {
+  access: {
     eyebrow: string
     title: string
     description: string
-    readyTitle: string
-    readyItems: string[]
-    plannedTitle: string
-    plannedItems: string[]
-    commandsTitle: string
-    commands: Array<{ label: string; command: string }>
-    note: string
+    items: Array<{
+      icon: string
+      title: string
+      description: string
+      featured?: boolean
+      lines: string[]
+      badges: string[]
+    }>
+  }
+  overview: {
+    eyebrow: string
+    title: string
+    description: string
+    groups: Array<{
+      title: string
+      rows: Array<{ key: string; value: string }>
+    }>
   }
   cta: {
-    eyebrow: string
+    badge: string
     title: string
     description: string
-    actions: HomeAction[]
-  }
-  footer: {
-    note: string
-    links: HomeAction[]
+    command: string
+    actions: Array<{ label: string; href: string; primary?: boolean }>
   }
 }
 
 export const enContent: HomeContent = {
-  labels: {
-    planned: 'PLANNED',
-    target: 'TARGET SCENARIO',
-    current: 'CURRENT',
-    architectureImage: 'Open architecture document',
-  },
   hero: {
-    badge: 'PRE-ALPHA · ENGINEERING FOUNDATION',
+    badge: 'Pre-Alpha · Engineering skeleton',
     title: 'OryxOS',
-    tagline: 'Turn natural language into a team of working agents.',
+    tagline: 'The Java-native Agent OS enterprises can fully control.',
     description:
-      'OryxOS is an Agent Harness OS for private deployment — one directory defines an agent, one foundation runs a fleet of them. Model access, memory, tools, security and audit are shared, and your data never leaves your infrastructure.',
+      'Run multiple business agents on shared provider, memory, tool, session, scheduling and audit infrastructure — deployed inside your own environment.',
     actions: [
-      { label: 'Explore the architecture', href: '/docs/architecture', primary: true },
-      { label: 'Read the documentation', href: '/docs/introduction' },
-      { label: 'View on GitHub', href: 'https://github.com/gxstax/oryxos' },
+      { label: 'Read the Docs', href: '/docs/introduction', primary: true },
+      { label: 'View Architecture', href: '/docs/architecture' },
+      { label: 'GitHub', href: 'https://github.com/gxstax/oryxos' },
     ],
-    meta: ['Java 21', 'Spring Boot 3', 'Maven reactor', 'Private deployment'],
-    signalLabel: 'Repository signal',
-    signals: [
-      { key: 'Build system', value: '9-module Maven reactor', state: 'ready' },
-      { key: 'Application', value: 'Runnable Boot fat JAR', state: 'ready' },
-      { key: 'Operations', value: 'Actuator health endpoint', state: 'ready' },
-      { key: 'Agent runtime', value: 'Core capabilities pending', state: 'planned' },
-    ],
+    meta: ['JDK 21', 'Spring Boot 3', 'Private deployment', 'MCP-ready'],
+    preview: {
+      alt: 'Conceptual diagram of the planned OryxOS runtime path, not a working product interface',
+      state: 'DESIGN PREVIEW',
+      kicker: 'SHARED RUNTIME / CONCEPT',
+      title: 'One path for every agent.',
+      concept: 'PLANNED ARCHITECTURE',
+      sidebarLabel: 'WORKSPACE',
+      sidebarItems: ['◇  AgentService', '↗  Providers', '⌘  Tools', '▤  Sessions'],
+      steps: [
+        { icon: '↗', label: 'Trigger', detail: 'CLI · API · Schedule' },
+        { icon: '◇', label: 'AgentService', detail: 'One entry point' },
+        { icon: '◎', label: 'ReActLoop', detail: 'Reason · Act · Observe' },
+        { icon: '⌘', label: 'Capabilities', detail: 'Provider · Memory · Tool' },
+      ],
+      logTitle: 'DESIGN CONTRACT',
+      logStatus: 'CORE PATH',
+      lines: [
+        { tag: '01 / ROUTE', text: 'All triggers converge on AgentService' },
+        { tag: '02 / EXECUTE', text: 'Tool calls pass through one executor' },
+        { tag: '03 / RECORD', text: 'Sessions and calls persist to SQLite' },
+      ],
+      footnote: 'AGENT DEFINITIONS IN FILES   /   RUNTIME STATE IN SQLITE',
+      caption: 'Architecture concept · The runtime features shown above are planned, not yet available.',
+    },
   },
-  formula: {
-    eyebrow: 'THE NORTH STAR',
-    ingredients: ['Natural language (md)', 'Memory', 'Tool', 'MCP', 'Skill', 'Knowledge', 'Notify'],
-    result: 'One Agent',
-    caption: 'One directory defines an agent, one foundation runs a fleet of them — private deployment, data stays in.',
-  },
-  rationale: {
-    eyebrow: 'WHY AN AGENT HARNESS OS',
-    title: 'Agents stall at demo. Four walls stand in the way.',
+  problems: {
+    eyebrow: 'WHY ORYXOS',
+    title: 'Agent demos are easy. Enterprise operations are not.',
     description:
-      'Every company has work for agents, but four walls keep them stuck at the demo stage. OryxOS removes all four.',
-    items: [
+      'Every team should not rebuild model access, tool execution, memory, sessions, security boundaries and audit trails for every agent.',
+    points: [
       {
-        index: '01',
-        title: 'Defining an agent means writing code',
-        description: 'The people who know the business best are the ones who cannot build it.',
-        note: 'Natural-language definition',
+        title: 'Repeated infrastructure',
+        description:
+          'Independent agent backends duplicate the same runtime concerns and become isolated systems that are difficult to operate.',
       },
       {
-        index: '02',
-        title: 'The cloud wants your data',
-        description: 'Compliance blocks the platforms that require your data to leave your control.',
-        note: 'Private deployment',
+        title: 'Production governance',
+        description:
+          'Private deployment, enterprise integration, least privilege and traceability must be designed into the runtime from day one.',
+      },
+    ],
+    comparisons: [
+      {
+        label: 'TODAY',
+        positive: false,
+        items: [
+          'A separate backend for every agent',
+          'Provider and tool logic coupled to business code',
+          'Scattered sessions, memory and logs',
+          'Security and audit added after deployment',
+        ],
       },
       {
-        index: '03',
-        title: 'Execution is a black box',
-        description: 'No audit, no allowlist, no approval — too risky to run in production.',
-        note: 'Full audit + sandbox',
-      },
-      {
-        index: '04',
-        title: 'Running many is harder than one',
-        description: 'Nobody hands you the operating-system layer for a fleet of agents.',
-        note: 'Lifecycle & governance',
+        label: 'WITH ORYXOS',
+        positive: true,
+        items: [
+          'One runtime for many business agents',
+          'Explicit provider and tool abstractions',
+          'Shared session, memory and audit foundations',
+          'Private and governable by design',
+        ],
       },
     ],
   },
   architecture: {
-    eyebrow: 'SYSTEM BLUEPRINT',
-    title: 'One execution path, four explicit layers.',
+    eyebrow: 'ONE RUNTIME PATH',
+    title: 'Every trigger enters the same engine.',
     description:
-      'Every trigger is intended to enter the same engine. Runtime capabilities stay behind contracts, while workspace and persistence form an auditable foundation.',
-    alt: 'OryxOS architecture with access, engine, capability and foundation layers',
-    layers: [
-      { index: '01', name: 'Access', detail: 'CLI, REST, scheduler and enterprise channels normalize incoming work.' },
-      { index: '02', name: 'Engine', detail: 'AgentService, ReActLoop, PromptBuilder and ToolExecutor own orchestration.' },
-      { index: '03', name: 'Capabilities', detail: 'Provider, memory and tools are replaceable behind core contracts.' },
-      { index: '04', name: 'Foundation', detail: 'Agent definitions, skills, sessions, persistence, audit and configuration.' },
-    ],
+      'CLI, REST and scheduled tasks converge on AgentService and the OryxOS-managed ReAct loop. Capabilities stay replaceable behind stable boundaries.',
+    alt: 'OryxOS architecture showing access, engine, capability and infrastructure layers',
+    image: '/architecture-en.svg',
   },
   capabilities: {
-    eyebrow: 'CORE RUNTIME ROADMAP',
-    title: 'Five capabilities form the planned runtime kernel.',
+    eyebrow: 'RUNTIME FOUNDATIONS',
+    title: 'The smallest complete path for enterprise agents.',
     description:
-      'These are approved architecture, not completed product features. The current repository contains the engineering foundation required to implement them.',
+      'The current repository is an engineering skeleton. These cards describe the approved core direction, not completed product features.',
     items: [
       {
-        index: '01',
-        title: 'Connect LLMs',
-        description: 'Unify cloud and local models behind a Provider abstraction — agents never hard-code a vendor.',
-        detail: 'Multiple providers are routed by explicit mapping.',
+        icon: '01',
+        title: 'Provider + ReAct',
+        description:
+          'Explicit provider mapping and an OryxOS-owned reasoning loop keep model and tool execution predictable.',
+        status: 'PLANNED',
+        code: `provider:\n  name: deepseek\n  model: deepseek-chat\n\nsettings:\n  max_iterations: 10`,
       },
       {
-        index: '02',
-        title: 'ReAct loop',
-        description: 'The reasoning engine OryxOS owns: think, call tools, observe, repeat until the job is done.',
-        detail: 'Automatic Spring AI tool execution stays disabled.',
+        icon: '02',
+        title: 'Memory + Session',
+        description:
+          'Conversation history and long-term Markdown memory create continuity without hiding persistence decisions.',
+        status: 'PLANNED',
+        code: `session:\n  store: sqlite\n  max_history_turns: 20\n\nmemory:\n  long_term: MEMORY.md`,
       },
       {
-        index: '03',
-        title: 'Memory',
-        description: 'Keep state across conversations with session memory plus long-term, file-based memory.',
-        detail: 'Vector recall is reserved as an upgrade path.',
+        icon: '03',
+        title: 'Tool + Sandbox',
+        description:
+          'Built-in and MCP tools converge through one registry, executor, policy boundary and audit path.',
+        status: 'PLANNED',
+        code: `tools:\n  - read_file\n  - http_get\n  - notify\n\nsandbox:\n  mode: whitelist`,
       },
-      {
-        index: '04',
-        title: 'Tools',
-        description: 'Operate the outside world through built-in tools and a three-tier extension path.',
-        detail: 'Zero-code, low-code and deep-code integration.',
-      },
-      {
-        index: '05',
-        title: 'External service',
-        description: 'Expose every capability through a REST API that any language can call.',
-        detail: 'CLI and HTTP reuse the same AgentService path.',
-      },
-    ],
-  },
-  principles: {
-    eyebrow: 'NON-NEGOTIABLE DESIGN',
-    title: 'Control is a property of the architecture, not a later add-on.',
-    description:
-      'OryxOS keeps its critical runtime decisions explicit so the system can remain understandable under enterprise constraints.',
-    items: [
-      { title: 'Self-managed ReAct', description: 'The central loop belongs to OryxOS and remains directly customizable.' },
-      { title: 'Narrow Spring AI boundary', description: 'Use protocol conversion and schema generation, never automatic tool execution.' },
-      { title: 'Explicit provider mapping', description: 'Provider names map directly to model clients; bean type scanning is not routing.' },
-      { title: 'Synchronous by design', description: 'Blocking code stays simple while Java 21 virtual threads carry concurrency.' },
-      { title: 'Audit from day one', description: 'LLM calls and tool invocations are planned as persistent records, not log reconstruction.' },
-      { title: 'Policy before resources', description: 'Tool Policy decides whether a tool is allowed; Sandbox constrains what it can touch.' },
-      { title: 'One directory, one agent', description: 'AGENT.md and adjacent resources form a reviewable, portable business asset.' },
-      { title: 'Progressive skill disclosure', description: 'Prompts receive metadata first; skill content and resources load only when needed.' },
-    ],
-    securityTitle: 'Two independent control planes',
-    securityDescription:
-      'Permission and isolation solve different problems. Passing policy must never bypass the resource boundary.',
-    securityItems: [
-      { key: '01', title: 'Tool Policy', description: 'Can this agent call this tool?' },
-      { key: '02', title: 'Sandbox', description: 'Which files, commands, domains or endpoints can execution reach?' },
-      { key: '03', title: 'Audit', description: 'What was requested, executed, returned and how long did it take?' },
     ],
   },
   scenarios: {
-    eyebrow: 'TARGET SCENARIOS',
-    title: 'A shared foundation for work across the enterprise.',
+    eyebrow: 'BUILT FOR REAL WORK',
+    title: 'One platform, many enterprise agents.',
     description:
-      'These are intended application areas for the future runtime. They are not shipped solution packages in the current Pre-Alpha repository.',
+      'OryxOS is designed as a shared runtime foundation. Individual scenarios remain configurable and independently governed.',
     items: [
-      { title: 'Operations', description: 'Investigate alerts, inspect logs and invoke approved remediation steps.' },
-      { title: 'Knowledge', description: 'Search internal material and answer with enterprise context.' },
-      { title: 'Sales', description: 'Combine account, CRM and knowledge data into useful briefs.' },
-      { title: 'Engineering', description: 'Connect code, issues, CI and documentation through controlled tools.' },
-      { title: 'Customer service', description: 'Share runtime infrastructure across specialized support agents.' },
-      { title: 'Human resources', description: 'Guide employees through policy and process with explicit access boundaries.' },
-      { title: 'Data analysis', description: 'Turn questions into governed queries, analysis and reporting tasks.' },
-      { title: 'Automated digests', description: 'Generate scheduled, traceable reports without a manual trigger.' },
+      { title: 'Operations', description: 'Inspect alerts and logs, invoke approved remediation tools and report every action.' },
+      { title: 'Knowledge', description: 'Search internal material and produce answers that preserve enterprise context.' },
+      { title: 'Sales', description: 'Combine CRM, company and knowledge data into a concise account briefing.' },
+      { title: 'Engineering', description: 'Connect code, issue, CI and documentation systems through controlled tools.' },
+      { title: 'Customer service', description: 'Share model, memory and tool infrastructure across support agents.' },
+      { title: 'Human resources', description: 'Provide policy guidance while keeping identity and access boundaries explicit.' },
+      { title: 'Data analysis', description: 'Turn natural-language questions into governed data and reporting operations.' },
+      { title: 'Scheduled digests', description: 'Run agents on a schedule and deliver auditable reports without manual triggers.' },
     ],
   },
-  progress: {
-    eyebrow: 'WHAT RUNS TODAY',
-    title: 'The engineering foundation is real. The Agent OS is still being built.',
+  access: {
+    eyebrow: 'THREE WAYS TO EXTEND',
+    title: 'Start with configuration. Add code only when needed.',
     description:
-      'The repository currently validates module boundaries, packaging, startup and operational entry points. It is not yet a usable or production-ready Agent OS release.',
-    readyTitle: 'Available now',
-    readyItems: [
-      'Nine-module Maven reactor on Java 21',
-      'Runnable Boot and CLI artifacts',
-      'Structured logs and HTTP trace propagation',
-      'Actuator, Prometheus and Kubernetes probes',
-      'OpenAPI, RFC 9457 errors and quality gates',
+      'Agent definitions, open protocols and native Java integration cover different levels of customization without fragmenting the runtime.',
+    items: [
+      {
+        icon: 'A',
+        title: 'Agent directory',
+        description: 'Define identity, provider, tools and runtime settings in a versionable directory.',
+        lines: ['.oryxos/agents/<name>/', 'AGENT.md + skills/ + scripts/'],
+        badges: ['Markdown', 'Git-friendly'],
+      },
+      {
+        icon: 'M',
+        title: 'MCP and Java tools',
+        description: 'Reuse an MCP server or integrate deeply with a Spring-managed Java tool.',
+        featured: true,
+        lines: ['mcp_servers.yaml', '@Tool Spring Bean'],
+        badges: ['Any language', 'Java native'],
+      },
+      {
+        icon: '→',
+        title: 'CLI and REST',
+        description: 'Use the local command line or embed agents into existing enterprise applications.',
+        lines: ['oryxos chat', 'POST /api/v1/agents/{name}/invoke'],
+        badges: ['Picocli', 'HTTP'],
+      },
     ],
-    plannedTitle: 'Still to implement',
-    plannedItems: [
-      'Provider integration and explicit routing',
-      'ReAct, prompt and tool execution path',
-      'Memory, sessions and persistence',
-      'Tool, MCP, policy and sandbox behavior',
-      'Business REST APIs and end-to-end scenarios',
+  },
+  overview: {
+    eyebrow: 'SYSTEM AT A GLANCE',
+    title: 'Clear contracts from entry point to infrastructure.',
+    description:
+      'The project keeps runtime responsibilities explicit so future governance can grow without replacing the core engine.',
+    groups: [
+      {
+        title: 'Core runtime',
+        rows: [
+          { key: 'AgentService', value: 'One orchestration path for every trigger' },
+          { key: 'ReActLoop', value: 'Reason, act and observe under an iteration limit' },
+          { key: 'PromptBuilder', value: 'Instructions, memory, history and tool schemas' },
+        ],
+      },
+      {
+        title: 'Shared capabilities',
+        rows: [
+          { key: 'ProviderService', value: 'Explicit model selection and call records' },
+          { key: 'MemoryService', value: 'Session and long-term context' },
+          { key: 'Tool subsystem', value: 'Registry, executor, sandbox and audit' },
+        ],
+      },
+      {
+        title: 'Delivery boundary',
+        rows: [
+          { key: 'Core', value: 'Single-node runtime and shortest complete path' },
+          { key: 'Extension', value: 'Identity, tenancy, policy and strong isolation' },
+          { key: 'Current', value: 'Buildable skeleton; business capabilities pending' },
+        ],
+      },
     ],
-    commandsTitle: 'Verify the current foundation',
-    commands: [
-      { label: 'Build the reactor', command: 'mvn clean package' },
-      { label: 'Start the Boot application', command: 'java -jar oryxos-boot/target/oryxos-boot-0.1.0-SNAPSHOT.jar' },
-      { label: 'Print the CLI version', command: 'java -jar oryxos-cli/target/oryxos-cli-0.1.0-SNAPSHOT-executable.jar --version' },
-      { label: 'Check application health', command: 'curl http://localhost:8080/actuator/health' },
-    ],
-    note: 'Expected stage: Pre-Alpha / engineering foundation. Provider, ReAct, Memory, Tool and business Web capabilities remain planned.',
   },
   cta: {
-    eyebrow: 'FOLLOW THE BUILD',
-    title: 'Start with the architecture. Track the runtime as it becomes real.',
+    badge: 'BUILD FROM THE SKELETON',
+    title: 'Follow OryxOS as the runtime takes shape.',
     description:
-      'Read the current design and development status before evaluating OryxOS for an enterprise use case.',
+      'The nine-module Maven reactor builds today. Provider, ReAct, memory, tools and APIs will be implemented incrementally against the published design.',
+    command: 'mvn clean package',
     actions: [
-      { label: 'Read the quick start', href: '/docs/quick-start', primary: true },
-      { label: 'Review development status', href: '/docs/development-status' },
-      { label: 'Open GitHub', href: 'https://github.com/gxstax/oryxos' },
-    ],
-  },
-  footer: {
-    note: 'Agent Harness OS · Pre-Alpha engineering foundation',
-    links: [
-      { label: 'Documentation', href: '/docs/introduction' },
-      { label: 'Architecture', href: '/docs/architecture' },
+      { label: 'Quick Start', href: '/docs/quick-start', primary: true },
       { label: 'GitHub', href: 'https://github.com/gxstax/oryxos' },
     ],
   },
 }
 
 export const zhContent: HomeContent = {
-  labels: {
-    planned: '规划中',
-    target: '目标场景',
-    current: '当前',
-    architectureImage: '打开架构文档',
-  },
   hero: {
-    badge: 'PRE-ALPHA · 工程地基阶段',
+    badge: 'Pre-Alpha · 工程骨架',
     title: 'OryxOS',
-    tagline: '用一句自然语言，跑起来一支 Agent 团队。',
+    tagline: '企业完全掌控的 Java 原生 Agent OS。',
     description:
-      '面向私有部署的 Agent Harness OS——一个目录定义一个 Agent，一个底座运行一群 Agent。共享模型接入、记忆、工具、安全与审计，数据不出域。',
+      '让多个业务 Agent 共享模型、记忆、工具、会话、调度和审计基础设施，并部署在企业自己的环境中。',
     actions: [
-      { label: '了解系统架构', href: '/zh/docs/architecture', primary: true },
-      { label: '阅读项目文档', href: '/zh/docs/introduction' },
-      { label: '访问 GitHub', href: 'https://github.com/gxstax/oryxos' },
+      { label: '阅读文档', href: '/zh/docs/introduction', primary: true },
+      { label: '查看架构', href: '/zh/docs/architecture' },
+      { label: 'GitHub', href: 'https://github.com/gxstax/oryxos' },
     ],
-    meta: ['Java 21', 'Spring Boot 3', 'Maven 多模块', '私有化部署'],
-    signalLabel: '仓库现状',
-    signals: [
-      { key: '构建系统', value: '9 模块 Maven Reactor', state: 'ready' },
-      { key: '应用产物', value: 'Boot Fat JAR 可运行', state: 'ready' },
-      { key: '运行状态', value: 'Actuator 健康端点可用', state: 'ready' },
-      { key: 'Agent 运行时', value: '核心业务能力待实现', state: 'planned' },
+    meta: ['JDK 21', 'Spring Boot 3', '私有化部署', 'MCP-ready'],
+    preview: {
+      alt: 'OryxOS 规划中的统一运行链路概念图，并非可用的产品界面',
+      state: '设计预览',
+      kicker: '共享运行时 / 概念演示',
+      title: '每个 Agent，同一条运行链路。',
+      concept: '规划中的架构',
+      sidebarLabel: '工作区',
+      sidebarItems: ['◇  AgentService', '↗  模型服务', '⌘  工具', '▤  会话'],
+      steps: [
+        { icon: '↗', label: '触发入口', detail: 'CLI · API · 调度' },
+        { icon: '◇', label: 'AgentService', detail: '统一入口' },
+        { icon: '◎', label: 'ReActLoop', detail: '思考 · 行动 · 观察' },
+        { icon: '⌘', label: '共享能力', detail: '模型 · 记忆 · 工具' },
+      ],
+      logTitle: '设计契约',
+      logStatus: '核心链路',
+      lines: [
+        { tag: '01 / 入口', text: '所有触发入口汇聚到 AgentService' },
+        { tag: '02 / 执行', text: 'Tool 调用统一经过执行器' },
+        { tag: '03 / 留痕', text: 'Session 与调用记录持久化到 SQLite' },
+      ],
+      footnote: 'AGENT 定义存于文件   /   运行状态存于 SQLITE',
+      caption: '架构概念图 · 图中运行时能力仍在规划中，尚未作为产品提供。',
+    },
+  },
+  problems: {
+    eyebrow: '为什么选择 ORYXOS',
+    title: '做出 Agent Demo 很容易，让它在企业里稳定运行并不容易。',
+    description:
+      '模型接入、工具执行、记忆、会话、安全边界和审计，不应该由每个业务团队为每个 Agent 重复建设。',
+    points: [
+      {
+        title: '基础设施重复建设',
+        description: '独立 Agent 后端重复实现相同能力，最终形成难以统一运维和治理的孤岛。',
+      },
+      {
+        title: '生产治理困难',
+        description: '私有部署、企业集成、最小权限和全程留痕必须从运行时第一天开始设计。',
+      },
     ],
-  },
-  formula: {
-    eyebrow: '北极星公式',
-    ingredients: ['自然语言(md)', 'Memory', 'Tool', 'MCP', 'Skill', '知识库', 'Notify'],
-    result: '一个 Agent',
-    caption: '一个目录定义一个 Agent，一个底座运行一群 Agent，私有部署，数据不出域。',
-  },
-  rationale: {
-    eyebrow: '为什么是 AGENT HARNESS OS',
-    title: 'Agent 大多停在 demo，卡在四道门槛上。',
-    description: '每家公司都有该交给 Agent 的活，但四道门槛把 Agent 卡在了 demo 阶段。OryxOS 一次拆掉这四道门槛。',
-    items: [
+    comparisons: [
       {
-        index: '01',
-        title: '定义 Agent 要写代码',
-        description: '最懂业务的人反而做不了，因为定义一个 Agent 要会写代码。',
-        note: '自然语言定义',
+        label: '现状',
+        positive: false,
+        items: ['每个 Agent 一套后端', 'Provider 和 Tool 与业务耦合', 'Session、Memory 和日志分散', '上线后再补安全与审计'],
       },
       {
-        index: '02',
-        title: '数据要被平台拿走',
-        description: '云平台要把数据拿走，合规过不去，企业不敢用。',
-        note: '私有部署',
-      },
-      {
-        index: '03',
-        title: '执行是黑盒',
-        description: '没有审计、没有白名单、没有人审批，企业不敢上生产。',
-        note: '全链路审计 + 沙箱',
-      },
-      {
-        index: '04',
-        title: '跑一群比跑一个难',
-        description: '跑通一个容易，但没有人把「一群 Agent 的操作系统」这一层交给你。',
-        note: '生命周期与治理',
+        label: '使用 ORYXOS',
+        positive: true,
+        items: ['一个底座承载多个业务 Agent', '显式 Provider 与 Tool 抽象', '共享 Session、Memory 和审计地基', '从设计开始私有、可控、可治理'],
       },
     ],
   },
   architecture: {
-    eyebrow: '系统蓝图',
-    title: '一条执行链路，四层明确边界。',
+    eyebrow: '统一运行链路',
+    title: '所有触发入口进入同一套引擎。',
     description:
-      '所有触发入口最终进入同一引擎；Provider、Memory 和 Tool 隔着契约保持可替换；Workspace、持久化和审计构成可检查的基础层。',
-    alt: 'OryxOS 接入层、引擎层、能力层与基础层架构图',
-    layers: [
-      { index: '01', name: '接入层', detail: 'CLI、REST、调度器和企业渠道统一转换外部请求。' },
-      { index: '02', name: '引擎层', detail: 'AgentService、ReActLoop、PromptBuilder 与 ToolExecutor 负责统一编排。' },
-      { index: '03', name: '能力层', detail: 'Provider、Memory、Tool 通过核心契约保持可替换。' },
-      { index: '04', name: '基础层', detail: 'Agent、Skill、Session、持久化、审计和配置共同托底。' },
-    ],
+      'CLI、REST 和定时任务统一进入 AgentService 与 OryxOS 自主管理的 ReAct 循环，能力通过稳定边界保持可替换。',
+    alt: 'OryxOS 接入层、引擎层、能力层和基础设施层架构图',
+    image: '/architecture.svg',
   },
   capabilities: {
-    eyebrow: '核心运行时路线图',
-    title: '五大能力组成规划中的运行时内核。',
-    description:
-      '以下是已经确认的架构方向，不是当前已经交付的产品功能。仓库现在具备的是支撑后续实现的工程地基。',
+    eyebrow: '运行时地基',
+    title: '企业 Agent 最短且完整的运行链路。',
+    description: '当前仓库仍是工程骨架。以下内容表示已经确定的核心方向，不代表产品功能已经完成。',
     items: [
       {
-        index: '01',
-        title: '对接 LLM',
-        description: '通过 Provider 抽象统一对接主流大模型，Agent 不感知具体厂商，运行时切换无锁定。',
-        detail: '多 Provider 并存通过显式映射区分。',
+        icon: '01',
+        title: 'Provider + ReAct',
+        description: '显式模型映射和 OryxOS 自主管理的循环，让模型调用和工具执行保持可预测。',
+        status: '规划中',
+        code: `provider:\n  name: deepseek\n  model: deepseek-chat\n\nsettings:\n  max_iterations: 10`,
       },
       {
-        index: '02',
-        title: 'ReAct 循环',
-        description: '自实现的推理引擎：LLM 思考、调工具、观察回填、循环直到完成。',
-        detail: '始终禁用 Spring AI 自动 Tool 执行。',
+        icon: '02',
+        title: 'Memory + Session',
+        description: '会话历史与 Markdown 长期记忆提供连续上下文，同时保持存储决策透明。',
+        status: '规划中',
+        code: `session:\n  store: sqlite\n  max_history_turns: 20\n\nmemory:\n  long_term: MEMORY.md`,
       },
       {
-        index: '03',
-        title: '记忆',
-        description: '会话记忆加长期记忆两层，让 Agent 跨对话保留状态。',
-        detail: '长期记忆用文件形态，预留向量检索升级。',
+        icon: '03',
+        title: 'Tool + Sandbox',
+        description: '内置 Tool 与 MCP Tool 统一经过注册、执行、权限校验和审计链路。',
+        status: '规划中',
+        code: `tools:\n  - read_file\n  - http_get\n  - notify\n\nsandbox:\n  mode: whitelist`,
       },
-      {
-        index: '04',
-        title: '工具体系',
-        description: '内置文件、Shell、HTTP 等工具，三档扩展按门槛自由选择。',
-        detail: '零代码 / 轻代码 / 重代码三档接入。',
-      },
-      {
-        index: '05',
-        title: '对外服务',
-        description: '所有能力通过 REST API 对外暴露，任何语言都可集成。',
-        detail: 'CLI 与 HTTP 复用同一 AgentService 链路。',
-      },
-    ],
-  },
-  principles: {
-    eyebrow: '不可违背的设计',
-    title: '可控不是后加功能，而是架构本身的属性。',
-    description: 'OryxOS 把关键运行时决策保持显式，以便系统在企业约束下仍然容易理解、验证和演进。',
-    items: [
-      { title: '自实现 ReAct', description: '核心循环由 OryxOS 掌控，保留直接定制空间。' },
-      { title: '收窄 Spring AI 边界', description: '只用协议转换和 Schema 生成，不使用自动 Tool 执行。' },
-      { title: 'Provider 显式映射', description: '名称直接映射模型客户端，不靠 Bean 类型扫描路由。' },
-      { title: '同步阻塞模型', description: '用直观同步代码配合 Java 21 Virtual Thread 承载并发。' },
-      { title: '审计 Day One', description: 'LLM 与 Tool 调用计划直接落库，不依赖事后反解析日志。' },
-      { title: 'Policy 与 Sandbox 分层', description: '策略决定能否调用，Sandbox 限制调用可接触的资源。' },
-      { title: '一个目录一个 Agent', description: 'AGENT.md 与相邻资源构成可审查、可迁移的业务资产。' },
-      { title: 'Skill 渐进披露', description: '先注入元数据，命中后才按需读取正文、参考和脚本。' },
-    ],
-    securityTitle: '三段独立治理链路',
-    securityDescription: '权限与隔离解决不同问题。通过策略检查，绝不意味着可以绕过资源边界。',
-    securityItems: [
-      { key: '01', title: 'Tool Policy', description: '这个 Agent 是否可以调用这个 Tool？' },
-      { key: '02', title: 'Sandbox', description: '执行过程可以访问哪些文件、命令、域名或端点？' },
-      { key: '03', title: '审计', description: '请求了什么、执行了什么、返回了什么、耗时多久？' },
     ],
   },
   scenarios: {
-    eyebrow: '目标场景',
-    title: '用一套共享地基承载企业不同工作。',
-    description: '以下是未来运行时的目标应用方向，不是当前 Pre-Alpha 仓库已交付的解决方案套件。',
+    eyebrow: '面向真实业务',
+    title: '一个平台，承载多种企业 Agent。',
+    description: 'OryxOS 提供共享运行底座，每个业务场景保持独立配置、独立授权和独立治理。',
     items: [
-      { title: '运维', description: '分析告警、检查日志，并执行经过授权的恢复步骤。' },
-      { title: '知识', description: '检索内部资料，结合企业上下文生成回答。' },
-      { title: '销售', description: '组合账户、CRM 与知识数据，生成有效客户简报。' },
-      { title: '研发', description: '通过受控 Tool 连接代码、Issue、CI 和文档。' },
-      { title: '客服', description: '让不同专业客服 Agent 共享统一运行时设施。' },
-      { title: '人力', description: '在明确权限边界下提供制度和流程指引。' },
-      { title: '数据分析', description: '把自然语言问题转换为可治理的查询、分析和报告任务。' },
-      { title: '自动日报', description: '无需人工触发，定时生成可追踪、可审计的业务报告。' },
+      { title: '运维助手', description: '分析告警与日志，调用经过授权的恢复工具，并记录完整处理过程。' },
+      { title: '知识管理', description: '检索企业内部资料，在保留企业上下文的前提下生成回答。' },
+      { title: '销售助手', description: '组合 CRM、企业信息和知识库，为客户拜访生成简报。' },
+      { title: '研发助手', description: '通过受控 Tool 连接代码、Issue、CI 和内部文档。' },
+      { title: '客户服务', description: '让多个客服 Agent 共享模型、记忆和工具基础设施。' },
+      { title: '人力资源', description: '在明确身份与权限边界下提供制度和流程指引。' },
+      { title: '数据分析', description: '把自然语言问题转换为可治理的数据查询和报告流程。' },
+      { title: '自动日报', description: '由 Scheduler 定时触发 Agent，自动生成并发送可审计报告。' },
     ],
   },
-  progress: {
-    eyebrow: '当前可运行能力',
-    title: '工程地基已经可运行，Agent OS 仍在建设中。',
-    description: '当前仓库验证模块边界、打包、启动和运维入口；它还不是可用或可投入生产的 Agent OS 发行版。',
-    readyTitle: '现在已经具备',
-    readyItems: [
-      '基于 Java 21 的 9 模块 Maven Reactor',
-      '可运行的 Boot 与 CLI 产物',
-      '结构化日志与 HTTP Trace 传播',
-      'Actuator、Prometheus 与 Kubernetes 探针',
-      'OpenAPI、RFC 9457 错误响应与质量门禁',
+  access: {
+    eyebrow: '三种扩展方式',
+    title: '先使用配置，确有需要时再编写代码。',
+    description: 'Agent 目录、开放协议和 Java 原生集成覆盖不同扩展深度，同时保持运行时统一。',
+    items: [
+      {
+        icon: 'A',
+        title: 'Agent 目录',
+        description: '在可版本管理的目录中定义身份、Provider、Tool 和运行参数。',
+        lines: ['.oryxos/agents/<name>/', 'AGENT.md + skills/ + scripts/'],
+        badges: ['Markdown', 'Git-friendly'],
+      },
+      {
+        icon: 'M',
+        title: 'MCP 与 Java Tool',
+        description: '复用已有 MCP Server，或通过 Spring 管理的 Java Tool 深度集成。',
+        featured: true,
+        lines: ['mcp_servers.yaml', '@Tool Spring Bean'],
+        badges: ['任意语言', 'Java 原生'],
+      },
+      {
+        icon: '→',
+        title: 'CLI 与 REST',
+        description: '通过本地命令行使用 Agent，或嵌入企业现有业务系统。',
+        lines: ['oryxos chat', 'POST /api/v1/agents/{name}/invoke'],
+        badges: ['Picocli', 'HTTP'],
+      },
     ],
-    plannedTitle: '仍待实现',
-    plannedItems: [
-      'Provider 集成与显式路由',
-      'ReAct、Prompt 与 Tool 执行链路',
-      'Memory、Session 与持久化',
-      'Tool、MCP、策略与 Sandbox 行为',
-      '业务 REST API 与端到端场景',
+  },
+  overview: {
+    eyebrow: '系统速览',
+    title: '从接入入口到基础设施，每一层职责清晰。',
+    description: '明确运行时边界，让未来企业治理能力可以持续生长，而不需要推翻核心引擎。',
+    groups: [
+      {
+        title: '核心运行时',
+        rows: [
+          { key: 'AgentService', value: '所有触发入口共用一条编排链路' },
+          { key: 'ReActLoop', value: '在迭代上限内完成思考、行动和观察' },
+          { key: 'PromptBuilder', value: '组装指令、记忆、历史和 Tool Schema' },
+        ],
+      },
+      {
+        title: '共享能力',
+        rows: [
+          { key: 'ProviderService', value: '显式选择模型并记录调用' },
+          { key: 'MemoryService', value: '管理 Session 和长期上下文' },
+          { key: 'Tool 子系统', value: '注册、执行、Sandbox 与审计' },
+        ],
+      },
+      {
+        title: '交付边界',
+        rows: [
+          { key: '核心阶段', value: '单节点运行时和最短完整链路' },
+          { key: '扩展阶段', value: '身份、租户、策略和强隔离' },
+          { key: '当前状态', value: '工程骨架可构建，业务能力待实现' },
+        ],
+      },
     ],
-    commandsTitle: '验证当前工程地基',
-    commands: [
-      { label: '构建全部模块', command: 'mvn clean package' },
-      { label: '启动 Boot 应用', command: 'java -jar oryxos-boot/target/oryxos-boot-0.1.0-SNAPSHOT.jar' },
-      { label: '打印 CLI 版本', command: 'java -jar oryxos-cli/target/oryxos-cli-0.1.0-SNAPSHOT-executable.jar --version' },
-      { label: '检查应用健康状态', command: 'curl http://localhost:8080/actuator/health' },
-    ],
-    note: '当前阶段：Pre-Alpha / 工程地基。Provider、ReAct、Memory、Tool 与业务 Web 能力仍处于规划待实现状态。',
   },
   cta: {
-    eyebrow: '关注建设过程',
-    title: '先从架构开始，持续见证运行时逐步落地。',
-    description: '在评估 OryxOS 的企业应用价值之前，请先阅读当前设计与开发状态。',
+    badge: '从工程骨架开始',
+    title: '见证 OryxOS 运行时逐步成形。',
+    description: '九模块 Maven Reactor 已经可以构建，Provider、ReAct、Memory、Tool 和 API 将按照公开方案逐步实现。',
+    command: 'mvn clean package',
     actions: [
-      { label: '阅读快速开始', href: '/zh/docs/quick-start', primary: true },
-      { label: '查看开发状态', href: '/zh/docs/development-status' },
-      { label: '打开 GitHub', href: 'https://github.com/gxstax/oryxos' },
-    ],
-  },
-  footer: {
-    note: 'Agent Harness OS · Pre-Alpha 工程地基阶段',
-    links: [
-      { label: '项目文档', href: '/zh/docs/introduction' },
-      { label: '系统架构', href: '/zh/docs/architecture' },
+      { label: '快速开始', href: '/zh/docs/quick-start', primary: true },
       { label: 'GitHub', href: 'https://github.com/gxstax/oryxos' },
     ],
   },

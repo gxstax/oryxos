@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="200" viewBox="0 0 760 200" role="img" aria-labelledby="title desc">
+  <title id="title">OryxOS</title>
+  <desc id="desc">OryxOS text logo.</desc>
+  <style>
+    .wordmark {
+      fill: #0f172a;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 112px;
+      font-weight: 800;
+      letter-spacing: -5px;
+    }
+    @media (prefers-color-scheme: dark) {
+      .wordmark {
+        fill: #f8fafc;
+      }
+    }
+  </style>
+  <text x="380" y="135" class="wordmark" text-anchor="middle">OryxOS</text>
+</svg>

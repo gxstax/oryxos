@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1140" viewBox="0 0 1600 1140" role="img" aria-labelledby="title desc">
+  <title id="title">OryxOS runtime architecture</title>
+  <desc id="desc">CLI, REST API and Scheduler converge on AgentService and the OryxOS-managed ReActLoop. PromptBuilder and ToolExecutor serve the loop. Provider, Memory and Tool capabilities connect to the workspace and SQLite persistence boundary. This is the planned core architecture, not an implemented product interface.</desc>
+  <defs>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#d8dfdc" opacity=".48"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#087d90"/>
+    </marker>
+    <marker id="arrowSoft" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#92aaa5"/>
+    </marker>
+    <style>
+      text { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+      .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; letter-spacing: 2px; }
+      .ink { fill: #202324; }
+      .muted { fill: #687573; }
+      .accent { fill: #087d90; }
+      .label { font-size: 15px; font-weight: 600; }
+      .heading { font-size: 23px; font-weight: 600; letter-spacing: -.5px; }
+      .detail { font-size: 16px; }
+      .flow { fill: none; stroke: #087d90; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+      .branch { fill: none; stroke: #92aaa5; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 5 7; }
+      .card { fill: #fff; stroke: #dfe5e1; stroke-width: 1.5; }
+      .band { fill: #f6f7f5; stroke: #e4e9e5; stroke-width: 1.5; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="1140" fill="#fbfaf9"/>
+  <rect width="1600" height="1140" fill="url(#dots)"/>
+  <rect x="64" y="48" width="28" height="3" rx="1.5" fill="#087d90"/>
+  <text x="106" y="55" class="mono accent" font-size="15">ORYXOS / SYSTEM DESIGN</text>
+  <text x="64" y="122" class="ink" font-size="48" font-weight="600" letter-spacing="-2">One runtime. One execution path.</text>
+  <rect x="1236" y="83" width="300" height="42" rx="21" fill="#eef6f3" stroke="#cbded9"/>
+  <circle cx="1262" cy="104" r="4" fill="#087d90"/>
+  <text x="1280" y="109" class="mono accent" font-size="13" letter-spacing="1">PLANNED CORE ARCHITECTURE</text>
+  <line x1="64" y1="151" x2="1536" y2="151" stroke="#e1e6e2"/>
+
+  <!-- Access: three triggers converge before entering the engine. -->
+  <rect x="64" y="174" width="1472" height="160" rx="10" class="band"/>
+  <text x="98" y="209" class="mono accent label">01 / ACCESS</text>
+  <text x="1420" y="209" text-anchor="end" class="mono muted" font-size="12">TRIGGERS</text>
+  <rect x="250" y="228" width="340" height="82" rx="7" class="card"/>
+  <rect x="630" y="228" width="340" height="82" rx="7" class="card"/>
+  <rect x="1010" y="228" width="340" height="82" rx="7" class="card"/>
+  <text x="274" y="260" class="ink heading">CLI Channel</text>
+  <text x="274" y="287" class="muted detail">Local interaction</text>
+  <text x="654" y="260" class="ink heading">REST API</text>
+  <text x="654" y="287" class="muted detail">Application integration</text>
+  <text x="1034" y="260" class="ink heading">AgentScheduler</text>
+  <text x="1034" y="287" class="muted detail">Scheduled triggers</text>
+
+  <!-- Engine: AgentService owns the entry point; OryxOS owns the loop. -->
+  <rect x="64" y="392" width="1472" height="248" rx="10" class="band"/>
+  <path d="M420 310V358 M800 310V358 M1180 310V358 M420 358H1180 M800 358V410" class="flow" marker-end="url(#arrow)"/>
+  <text x="98" y="427" class="mono accent label">02 / ENGINE</text>
+  <text x="1436" y="427" text-anchor="end" class="mono muted" font-size="12">SINGLE RUNTIME PATH</text>
+  <rect x="280" y="420" width="1040" height="62" rx="7" fill="#fff" stroke="#b8d4cd" stroke-width="1.5"/>
+  <rect x="280" y="420" width="5" height="62" rx="2.5" fill="#087d90"/>
+  <text x="310" y="460" class="ink heading">AgentService</text>
+  <text x="1276" y="458" text-anchor="end" class="muted detail">Unified orchestration entry</text>
+  <path d="M800 482V505" class="flow" marker-end="url(#arrow)"/>
+  <rect x="280" y="510" width="1040" height="103" rx="7" fill="#242d2d"/>
+  <text x="310" y="554" fill="#f2f6f3" font-size="27" font-weight="600">ReActLoop</text>
+  <text x="310" y="585" fill="#afc1bb" font-size="16">Reason · Act · Observe · repeat</text>
+  <rect x="866" y="532" width="192" height="57" rx="5" fill="#344141" stroke="#526663"/>
+  <rect x="1070" y="532" width="213" height="57" rx="5" fill="#344141" stroke="#526663"/>
+  <text x="962" y="567" text-anchor="middle" fill="#dcece7" font-size="17" font-weight="500">PromptBuilder</text>
+  <text x="1176" y="567" text-anchor="middle" fill="#dcece7" font-size="17" font-weight="500">ToolExecutor</text>
+
+  <!-- Capabilities remain replaceable behind engine contracts. -->
+  <rect x="64" y="700" width="1472" height="180" rx="10" class="band"/>
+  <path d="M800 613V673 M320 673H1280 M320 673V742 M800 673V742 M1280 673V742" class="flow"/>
+  <path d="M320 730V742 M800 730V742 M1280 730V742" class="flow" marker-end="url(#arrow)"/>
+  <text x="98" y="735" class="mono accent label">03 / CAPABILITIES</text>
+  <text x="1436" y="735" text-anchor="end" class="mono muted" font-size="12">STABLE CONTRACTS</text>
+  <rect x="140" y="750" width="360" height="94" rx="7" class="card"/>
+  <rect x="620" y="750" width="360" height="94" rx="7" class="card"/>
+  <rect x="1100" y="750" width="360" height="94" rx="7" class="card"/>
+  <circle cx="165" cy="779" r="5" fill="#087d90"/>
+  <circle cx="645" cy="779" r="5" fill="#087d90"/>
+  <circle cx="1125" cy="779" r="5" fill="#087d90"/>
+  <text x="181" y="785" class="ink heading">Provider</text>
+  <text x="164" y="816" class="muted detail">Explicit model mapping</text>
+  <text x="661" y="785" class="ink heading">Memory</text>
+  <text x="644" y="816" class="muted detail">Session · long-term context</text>
+  <text x="1141" y="785" class="ink heading">Tool subsystem</text>
+  <text x="1124" y="816" class="muted detail">Registry · Sandbox · MCP</text>
+
+  <!-- Persistence distinguishes user-maintained files from runtime records. -->
+  <rect x="64" y="922" width="1472" height="168" rx="10" class="band"/>
+  <path d="M800 844V905 M450 905H1150 M450 905V965 M1150 905V965" class="branch"/>
+  <path d="M450 949V965 M1150 949V965" class="branch" marker-end="url(#arrowSoft)"/>
+  <text x="98" y="957" class="mono accent label">04 / FOUNDATION</text>
+  <text x="1436" y="957" text-anchor="end" class="mono muted" font-size="12">PERSISTENCE BOUNDARY</text>
+  <rect x="140" y="972" width="620" height="84" rx="7" class="card"/>
+  <rect x="840" y="972" width="620" height="84" rx="7" class="card"/>
+  <text x="164" y="1005" class="ink heading">Workspace files</text>
+  <text x="164" y="1033" class="muted detail">Agent definitions · Skills · Markdown memory</text>
+  <text x="864" y="1005" class="ink heading">SQLite</text>
+  <text x="864" y="1033" class="muted detail">Sessions · tool_invocations · llm_calls</text>
+  <text x="64" y="1120" class="mono muted" font-size="12" letter-spacing="1">DESIGN VIEW  /  NOT AN IMPLEMENTED PRODUCT INTERFACE</text>
+  <text x="1536" y="1120" text-anchor="end" class="mono muted" font-size="12" letter-spacing="1">ORYXOS  /  CORE</text>
+</svg>

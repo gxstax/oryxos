@@ -1,18 +1,14 @@
 import { defineConfig } from 'vitepress'
 
-const configuredBase = process.env.ORYXOS_SITE_BASE ?? '/oryxos/'
-const BASE = configuredBase === '/'
-  ? '/'
-  : `/${configuredBase.replace(/^\/+|\/+$/g, '')}/`
-const SITE_URL = (process.env.ORYXOS_SITE_URL ?? 'https://gxstax.github.io/oryxos').replace(/\/+$/, '')
+const SITE_URL = 'https://oryxos.gxstax.com'
 
 export default defineConfig({
   title: 'OryxOS',
   titleTemplate: ':title · OryxOS',
   description: 'A Java-native Agent OS for private enterprise deployment.',
-  base: BASE,
+  base: '/',
   cleanUrls: true,
-  appearance: 'force-dark',
+  appearance: 'force-light',
   sitemap: {
     hostname: SITE_URL,
   },
@@ -28,8 +24,8 @@ export default defineConfig({
     ]
   },
   head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${BASE}images/logo.svg` }],
-    ['meta', { name: 'theme-color', content: '#0a0c12' }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],
+    ['meta', { name: 'theme-color', content: '#fbfaf9' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'OryxOS' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
@@ -46,7 +42,7 @@ export default defineConfig({
     },
   },
   themeConfig: {
-    logo: '/images/logo.svg',
+    logo: '/logo.svg',
     siteTitle: false,
     nav: [
       { text: 'Home', link: '/' },

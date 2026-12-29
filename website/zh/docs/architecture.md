@@ -6,7 +6,7 @@ import { withBase } from 'vitepress'
 
 OryxOS —— 一个 Agent Harness OS —— 让所有触发方式进入同一条运行链路，并把编排逻辑与可替换能力分离。五大核心能力（对接 LLM、ReAct 循环、记忆、工具体系、对外服务）都隔着稳定契约接入。
 
-<img :src="withBase('/images/oryxos-architecture.svg')" alt="OryxOS 接入层、引擎层、能力层与基础层架构图">
+<div class="oryx-doc-diagram"><img :src="withBase('/architecture.svg')" alt="OryxOS 从接入到持久化的统一运行链路架构图"></div>
 
 ## 分层
 
